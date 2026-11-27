@@ -15,6 +15,7 @@ import { useConfirm } from "@/components/ui/confirm";
 import { FilterTabs, ListState, Pagination, Row, SearchInput, SortHeader, Table, Td, Th, THead, useListState } from "@/components/data/list-state";
 import { Select } from "@/components/ui/field";
 import { AnimatedNumber } from "@/components/ui/animated-number";
+import { STAT_CELL, STAT_STRIP } from "@/components/ui/stat-card";
 import { ViewToggle, type ViewMode } from "@/components/ui/view-toggle";
 import { formatMAD, formatRate } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -40,9 +41,9 @@ const STAT_TONES = {
 
 function StatCard({ label, value }: { label: string; value: number; icon?: LucideIcon; tone?: keyof typeof STAT_TONES; index?: number }) {
   return (
-    <div className="min-w-0">
-      <p className="text-[13px] text-muted">{label}</p>
-      <p className="mt-1 text-xl font-semibold tracking-tight tabular text-ink"><AnimatedNumber value={value} /></p>
+    <div className={STAT_CELL}>
+      <p className="text-[13px] font-medium text-muted">{label}</p>
+      <p className="mt-1.5 text-2xl font-semibold leading-tight tracking-tight tabular text-ink"><AnimatedNumber value={value} /></p>
     </div>
   );
 }
@@ -197,7 +198,7 @@ export function ProductsView({
           )
         }
       />
-      <div className="mb-5 grid grid-cols-2 gap-x-8 gap-y-5 rounded-xl border border-line-soft bg-surface px-5 py-4 lg:grid-cols-4">
+      <div className={`${STAT_STRIP} lg:grid-cols-4`}>
         <StatCard index={0} label="Articles" value={counts.PRODUCT + counts.SERVICE} icon={Boxes} tone="brand" />
         <StatCard index={1} label="Produits" value={counts.PRODUCT} icon={Box} tone="sky" />
         <StatCard index={2} label="Services" value={counts.SERVICE} icon={Wrench} tone="violet" />

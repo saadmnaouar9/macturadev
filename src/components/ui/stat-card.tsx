@@ -18,16 +18,19 @@ export type StatTone = keyof typeof STAT_TONES;
  * Chiffre de synthèse : libellé, valeur, précision. Pas de carte propre : les chiffres sont regroupés dans une seule surface par la page
  * (voir `STAT_STRIP`). Les paramètres `icon`, `index` et `pulse` sont conservés pour compatibilité mais ne sont plus affichés.
  */
-export const STAT_STRIP = "mb-5 grid grid-cols-2 gap-x-8 gap-y-5 rounded-xl border border-line-soft bg-surface px-5 py-4";
+export const STAT_STRIP = "mb-5 grid grid-cols-2 overflow-hidden rounded-xl border border-line-soft bg-surface";
 
-export function StatCard({ label, sub, tone, children }: {
-  label: string; sub?: string; icon?: LucideIcon; tone?: StatTone; index?: number; pulse?: boolean; children: React.ReactNode;
+/** Cellule de la bande : filets fins entre colonnes (≥ lg) et entre lignes (en dessous), jamais de cartes imbriquées. */
+export const STAT_CELL = "min-w-0 border-line-soft px-5 py-4 max-lg:[&:nth-child(n+3)]:border-t max-lg:even:border-l lg:not-first:border-l";
+
+export function StatCard({ label, sub, tone, className, children }: {
+  className?: string; label: string; sub?: string; icon?: LucideIcon; tone?: StatTone; index?: number; pulse?: boolean; children: React.ReactNode;
 }) {
   return (
-    <div className="min-w-0">
-      <p className="text-[13px] text-muted">{label}</p>
-      <p className={cn("mt-1 truncate text-xl font-semibold tracking-tight tabular", tone === "rose" ? "text-rose-700" : "text-ink")}>{children}</p>
-      {sub && <p className="mt-0.5 truncate text-xs text-faint">{sub}</p>}
+    <div className={cn(STAT_CELL, className)}>
+      <p className="text-[13px] font-medium text-muted">{label}</p>
+      <p className={cn("mt-1.5 truncate text-2xl font-semibold leading-tight tracking-tight tabular", tone === "rose" ? "text-rose-700" : "text-ink")}>{children}</p>
+      {sub && <p className="mt-1 truncate text-xs text-faint">{sub}</p>}
     </div>
   );
 }

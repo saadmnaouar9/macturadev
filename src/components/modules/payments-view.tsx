@@ -145,9 +145,7 @@ export function PaymentsView({ rows, kind, state, total, sum, page, pageSize, in
       <div className={`${STAT_STRIP} lg:grid-cols-3`}>
         <StatCard index={0} tone={kind === "in" ? "emerald" : "brand"} icon={CircleDollarSign} label={label} sub="selon les filtres"><AnimatedNumber value={sum} kind="mad" /></StatCard>
         <StatCard index={1} tone="violet" icon={Hash} label="Nombre de paiements" sub={`${inCount} encaissement${inCount > 1 ? "s" : ""} · ${outCount} décaissement${outCount > 1 ? "s" : ""}`}><AnimatedNumber value={total} /></StatCard>
-        <div className="col-span-2 lg:col-span-1">
-          <StatCard index={2} tone="amber" icon={Sigma} label="Montant moyen" sub="par paiement"><AnimatedNumber value={total > 0 ? Math.round(sum / total) : 0} kind="mad" /></StatCard>
-        </div>
+        <StatCard className="max-lg:col-span-2" index={2} tone="amber" icon={Sigma} label="Montant moyen" sub="par paiement"><AnimatedNumber value={total > 0 ? Math.round(sum / total) : 0} kind="mad" /></StatCard>
       </div>
       {state === "active" && <MethodBreakdown stats={methods} total={methodsTotal} />}
       <Card className="overflow-hidden">

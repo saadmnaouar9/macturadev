@@ -7,6 +7,7 @@ import { CalendarClock, Mail, Phone } from "lucide-react";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { STAT_CELL } from "@/components/ui/stat-card";
 import type { CardApi } from "@/components/data/resource-view";
 import { PROSPECT_STATUS } from "@/lib/status";
 import { formatMAD } from "@/lib/money";
@@ -36,10 +37,10 @@ const STAGE: Record<string, string> = {
 
 function Figure({ label, sub, children, alert }: { label: string; sub: string; children: React.ReactNode; alert?: boolean }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className={cn("mt-1 truncate text-xl font-semibold tracking-tight tabular", alert ? "text-rose-700" : "text-ink")}>{children}</dd>
-      <dd className="mt-0.5 truncate text-xs text-faint">{sub}</dd>
+    <div className={STAT_CELL}>
+      <dt className="text-[13px] font-medium text-muted">{label}</dt>
+      <dd className={cn("mt-1.5 truncate text-2xl font-semibold leading-tight tracking-tight tabular", alert ? "text-rose-700" : "text-ink")}>{children}</dd>
+      <dd className="mt-1 truncate text-xs text-faint">{sub}</dd>
     </div>
   );
 }
@@ -66,37 +67,38 @@ export function ProspectStatsPanel({ stats }: { stats: ProspectStats }) {
   const share = (s: { count: number; value: number }) => (totalValue > 0 ? s.value / totalValue : totalCount > 0 ? s.count / totalCount : 0) * 100;
 
   return (
-    <Card className="mb-4">
-      <dl className="grid grid-cols-2 gap-x-8 gap-y-5 p-5 lg:grid-cols-4">
+    <Card className="mb-4 overflow-hidden">
+      <dl className="grid grid-cols-2 lg:grid-cols-4">
         <Figure label="Pipeline ouvert" sub={`${stats.openCount} opportunité${stats.openCount > 1 ? "s" : ""}`}><AnimatedNumber value={stats.openValue} kind="mad" /></Figure>
         <Figure label="Affaires gagnées" sub={`${stats.wonCount} prospect${stats.wonCount > 1 ? "s" : ""}`}><AnimatedNumber value={stats.wonValue} kind="mad" /></Figure>
         <Figure label="Taux de conversion" sub="gagnés / clôturés">{stats.conversionBp === null ? "—" : <AnimatedNumber value={stats.conversionBp} kind="percent" />}</Figure>
         <Figure label="À relancer" sub="relances échues" alert={stats.dueCount > 0}><AnimatedNumber value={stats.dueCount} /></Figure>
       </dl>
 
-      <div className="border-t border-line-soft p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className="border-t border-line-soft bg-subtle/60">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-4">
           <h2 className="text-sm font-medium text-ink">Pipeline commercial</h2>
           <p className="text-xs text-faint">{current ? <button type="button" onClick={() => select("")} className="text-brand-700 hover:underline">Afficher toutes les étapes</button> : "Cliquez sur une étape pour filtrer la liste"}</p>
         </div>
-        <div className="mt-3 flex h-2 gap-px overflow-hidden rounded-sm bg-subtle" role="img" aria-label="Répartition du pipeline par étape">
+        <div className="mx-5 mt-3 flex h-1.5 gap-px overflow-hidden rounded-full bg-line-soft" role="img" aria-label="Répartition du pipeline par étape">
           {stats.pipeline.map((s, i) => (
             <motion.div key={s.status} className={cn("h-full", STAGE[s.status] ?? "bg-faint", current && current !== s.status && "opacity-30")} initial={{ width: 0 }} animate={{ width: `${share(s)}%` }} transition={{ duration: 0.6, delay: i * 0.06, ease: EASE }} />
           ))}
         </div>
-        <ul className="mt-3 grid grid-cols-2 gap-x-2 gap-y-1 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="mt-4 grid grid-cols-2 gap-px border-t border-line-soft bg-line-soft sm:grid-cols-3 lg:grid-cols-6">
           {stats.pipeline.map((s) => {
             const meta = PROSPECT_STATUS[s.status];
             const active = current === s.status;
             return (
-              <li key={s.status}>
-                <button type="button" onClick={() => select(s.status)} aria-pressed={active} className={cn("w-full rounded-md px-2 py-2 text-left transition-colors hover:bg-subtle", active && "bg-subtle")}>
+              <li key={s.status} className="bg-surface">
+                <button type="button" onClick={() => select(s.status)} aria-pressed={active} className={cn("w-full px-5 py-3.5 text-left transition-colors hover:bg-subtle focus-visible:outline-offset-[-2px]", active && "bg-subtle")}>
                   <span className="flex items-center gap-2 text-[13px] text-ink-soft">
                     <span className={cn("h-2 w-2 shrink-0 rounded-full", STAGE[s.status] ?? "bg-faint")} aria-hidden />
                     <span className={cn(active && "font-medium text-ink")}>{meta?.label ?? s.status}</span>
                     <span className="tabular text-faint">{s.count}</span>
                   </span>
-                  <span className="mt-0.5 block truncate pl-4 text-xs tabular text-muted">{formatMAD(s.value)}</span>
+                  <span className="mt-1.5 block truncate text-[15px] font-semibold tabular text-ink">{formatMAD(s.value)}</span>
+                  <span className="mt-0.5 block text-xs tabular text-faint">{Math.round(share(s))} % du pipeline</span>
                 </button>
               </li>
             );
