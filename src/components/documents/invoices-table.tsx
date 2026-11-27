@@ -54,7 +54,7 @@ function InvoiceRowActions({ inv, canWrite, canDelete }: { inv: InvoiceRow; canW
       </DropdownTrigger>
       <DropdownContent className="w-60">
         <DropdownItem href={`/factures/${inv.id}`}><Eye /> Ouvrir</DropdownItem>
-        <DropdownItem onSelect={() => window.open(`/api/pdf/invoice/${inv.id}?download=1`, "_blank")}><Download /> Télécharger le PDF</DropdownItem>
+        <DropdownItem onSelect={() => window.location.assign(`/api/pdf/invoice/${inv.id}?download=1`)}><Download /> Télécharger le PDF</DropdownItem>
         {canWrite && (
           <>
             {editable && <DropdownItem href={`/factures/${inv.id}/edit`}><Pencil /> Modifier</DropdownItem>}

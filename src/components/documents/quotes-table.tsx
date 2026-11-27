@@ -50,7 +50,7 @@ export function QuoteActions({ q, canWrite, canDelete }: { q: QuoteRow; canWrite
       </DropdownTrigger>
       <DropdownContent className="w-60">
         <DropdownItem href={`/devis/${q.id}`}><Eye /> Ouvrir</DropdownItem>
-        <DropdownItem onSelect={() => window.open(`/api/pdf/quote/${q.id}?download=1`, "_blank")}><Download /> Télécharger le PDF</DropdownItem>
+        <DropdownItem onSelect={() => window.location.assign(`/api/pdf/quote/${q.id}?download=1`)}><Download /> Télécharger le PDF</DropdownItem>
         {canWrite && (
           <>
             {editable && <DropdownItem href={`/devis/${q.id}/edit`}><Pencil /> Modifier</DropdownItem>}
