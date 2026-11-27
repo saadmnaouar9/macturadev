@@ -4,7 +4,7 @@ import Link from "@/components/ui/fast-link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronsUpDown, LogOut, PanelLeftClose, PanelLeftOpen, Settings, UserRound } from "lucide-react";
+import { ChevronDown, ChevronsUpDown, LogOut, Settings, UserRound } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand";
 import { DropdownContent, DropdownItem, DropdownLabel, DropdownMenu, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -17,68 +17,67 @@ import type { ShellUser } from "./app-shell";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
+/** Largeurs de la barre (px) : `app-shell` anime la largeur ; tout le reste est calé dessus pour que les icônes ne bougent jamais. */
+export const SIDEBAR_WIDTH = { expanded: 252, collapsed: 64 } as const;
+/** Même durée et même courbe que l'animation de largeur : libellés, logo, marges et largeur restent synchronisés. */
+const SYNC = "duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)]";
+
 function NavLink({ item, collapsed, active, count, onNavigate, layoutId }: { item: NavItem; collapsed: boolean; active: boolean; count?: number; onNavigate?: () => void; layoutId: string }) {
   const Icon = item.icon;
-  const link = (
-    <Link
-      href={item.href}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "group relative flex h-9 items-center gap-3 rounded-lg px-2.5 text-[13.5px] font-medium transition-colors duration-150",
-        active ? "text-ink" : "text-muted hover:text-ink",
-        collapsed && "justify-center px-0",
-      )}
-    >
-      {active && (
-        <motion.span
-          layoutId={layoutId}
-          className="nav-active-pill absolute inset-0 rounded-lg bg-brand-500/25"
-          transition={{ type: "spring", stiffness: 520, damping: 40 }}
-        />
-      )}
-      {!active && <span className="absolute inset-0 rounded-lg bg-white/[0.035] opacity-0 transition-opacity group-hover:opacity-100" />}
-      <Icon className={cn("relative h-[18px] w-[18px] shrink-0 transition-colors", active ? "text-brand-700" : "text-faint group-hover:text-ink-soft")} strokeWidth={active ? 2.2 : 1.9} />
-      <AnimatePresence initial={false}>
-        {!collapsed && (
-          <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="relative flex-1 truncate">
-            {item.label}
-          </motion.span>
+  const overdue = item.countKey === "overdue";
+  // Le lien reste monté dans les deux états (icône à position fixe, libellé en fondu) : rien ne saute pendant l'animation de largeur.
+  return (
+    <Tooltip content={item.label} side="right" disabled={!collapsed}>
+      <Link
+        href={item.href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        aria-label={collapsed ? item.label : undefined}
+        className={cn("group relative flex h-9 items-center gap-3 rounded-lg px-[11px] text-[13.5px] font-medium transition-colors duration-150", active ? "text-ink" : "text-muted hover:text-ink")}
+      >
+        {active && (
+          <motion.span
+            layoutId={layoutId}
+            className="nav-active-pill absolute inset-0 rounded-lg bg-brand-500/25"
+            transition={{ type: "spring", stiffness: 520, damping: 40 }}
+          />
         )}
-      </AnimatePresence>
-      {!!count && !collapsed && (
-        <span
-          className={cn(
-            "relative rounded-full px-1.5 py-px text-[11px] font-semibold tabular",
-            item.countKey === "overdue" ? "bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-200/70" : "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/70",
-          )}
-        >
-          {count}
+        {!active && <span className="absolute inset-0 rounded-lg bg-white/[0.035] opacity-0 transition-opacity group-hover:opacity-100" />}
+        <Icon className={cn("relative h-[18px] w-[18px] shrink-0 transition-colors", active ? "text-brand-700" : "text-faint group-hover:text-ink-soft")} strokeWidth={active ? 2.2 : 1.9} />
+        <span aria-hidden={collapsed} className={cn("relative flex-1 truncate whitespace-nowrap transition-opacity", SYNC, collapsed ? "opacity-0" : "opacity-100")}>
+          {item.label}
         </span>
-      )}
-      {!!count && collapsed && <span className={cn("absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full", item.countKey === "overdue" ? "bg-rose-500" : "bg-brand-500")} />}
-    </Link>
-  );
-  return collapsed ? (
-    <Tooltip content={item.label} side="right">
-      {link}
+        {!!count && (
+          <>
+            <span
+              aria-hidden={collapsed}
+              className={cn(
+                "relative rounded-full px-1.5 py-px text-[11px] font-semibold tabular transition-opacity",
+                SYNC,
+                collapsed ? "opacity-0" : "opacity-100",
+                overdue ? "bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-200/70" : "bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200/70",
+              )}
+            >
+              {count}
+            </span>
+            {/* Barre repliée : le badge devient une pastille sur l'icône (toujours visible) */}
+            <span aria-hidden className={cn("absolute right-2 top-1.5 h-2 w-2 rounded-full ring-2 ring-[var(--sidebar-bg)] transition-opacity", SYNC, collapsed ? "opacity-100" : "opacity-0", overdue ? "bg-rose-500" : "bg-brand-500")} />
+          </>
+        )}
+      </Link>
     </Tooltip>
-  ) : (
-    link
   );
 }
 
 export function SidebarContent({
   user,
   collapsed,
-  onToggle,
   counts,
   onNavigate,
   mobile,
 }: {
   user: ShellUser;
   collapsed: boolean;
-  onToggle?: () => void;
   counts: { overdue: number; pendingQuotes: number; lateTasks: number };
   onNavigate?: () => void;
   mobile?: boolean;
@@ -150,73 +149,60 @@ export function SidebarContent({
 
   return (
     <div className="flex h-full flex-col">
-      <div className={cn("flex h-14 items-center px-4", collapsed ? "justify-center px-0" : "justify-between")}>
-        <Link href="/dashboard" onClick={onNavigate} className="flex items-center" aria-label="Mactura — tableau de bord">
-          <AnimatePresence mode="wait" initial={false}>
-            {collapsed ? (
-              <motion.span key="mark" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ duration: 0.2 }}>
-                <LogoMark adaptive />
-              </motion.span>
-            ) : (
-              <motion.span key="logo" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25, ease }}>
-                <Logo adaptive className="h-[22px]" />
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </Link>
-        {onToggle && !collapsed && (
-          <button onClick={onToggle} className="rounded-md p-1.5 text-faint transition-colors hover:bg-white/[0.04] hover:text-ink" aria-label="Replier la barre latérale">
-            <PanelLeftClose className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+      {/* Logo : les deux versions sont superposées et se fondent en même temps que la barre change de largeur (léger glissement horizontal) */}
+      <Link href="/dashboard" onClick={onNavigate} className="relative block h-14 shrink-0" aria-label="Mactura — tableau de bord">
+        <motion.span
+          initial={false}
+          animate={collapsed ? { opacity: 0, x: -12 } : { opacity: 1, x: 0 }}
+          transition={{ duration: 0.3, ease, delay: collapsed ? 0 : 0.08 }}
+          aria-hidden={collapsed}
+          className="absolute left-4 top-1/2 flex -translate-y-1/2 items-center"
+        >
+          <Logo adaptive className="h-[22px]" />
+        </motion.span>
+        <motion.span
+          initial={false}
+          animate={collapsed ? { opacity: 1, x: 0 } : { opacity: 0, x: 12 }}
+          transition={{ duration: 0.3, ease, delay: collapsed ? 0.08 : 0 }}
+          aria-hidden={!collapsed}
+          className="absolute left-4 top-1/2 flex -translate-y-1/2 items-center"
+        >
+          <LogoMark adaptive />
+        </motion.span>
+      </Link>
 
-      <div className={cn("px-3 pb-3 pt-1", collapsed && "px-2")}>
-        <div className={cn("flex items-center gap-2.5 rounded-lg bg-white/[0.03] px-2.5 py-2 ring-1 ring-inset ring-white/[0.04]", collapsed && "justify-center px-0")}>
+      <div className="px-3 pb-3 pt-1">
+        <div className="flex items-center gap-2.5 overflow-hidden rounded-lg bg-white/[0.03] px-1.5 py-2 ring-1 ring-inset ring-white/[0.04]">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-brand-600 text-[11px] font-bold text-white shadow-sm">
             {initials(user.companyName)}
           </div>
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="truncate text-[13px] font-semibold text-ink">{user.companyName}</p>
-              <p className="truncate text-[11px] text-muted">{ROLE_LABELS[user.role]}</p>
-            </div>
-          )}
+          <div aria-hidden={collapsed} className={cn("min-w-0 whitespace-nowrap transition-opacity", SYNC, collapsed ? "opacity-0" : "opacity-100")}>
+            <p className="truncate text-[13px] font-semibold text-ink">{user.companyName}</p>
+            <p className="truncate text-[11px] text-muted">{ROLE_LABELS[user.role]}</p>
+          </div>
         </div>
       </div>
 
-      <nav className={cn("scrollbar-thin flex-1 space-y-0.5 overflow-y-auto px-3 pb-2", collapsed && "space-y-2 px-2")} aria-label="Navigation principale">
+      <nav className={cn("scrollbar-thin flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 pb-2", collapsed && "space-y-2")} aria-label="Navigation principale">
         <div className="space-y-0.5">{top.map(link)}</div>
         {groups.map(renderGroup)}
         <div className={cn("space-y-0.5 border-t border-white/[0.05] pt-2", !collapsed && "mt-2")}>{bottom.map(link)}</div>
       </nav>
 
-      {onToggle && collapsed && (
-        <div className="flex justify-center pb-2">
-          <Tooltip content="Déplier" side="right">
-            <button onClick={onToggle} className="rounded-md p-2 text-faint transition-colors hover:bg-white/[0.04] hover:text-ink" aria-label="Déplier la barre latérale">
-              <PanelLeftOpen className="h-4 w-4" />
-            </button>
-          </Tooltip>
-        </div>
-      )}
-
-      <div className={cn("border-t border-white/[0.05] p-3", collapsed && "p-2")}>
+      <div className="border-t border-white/[0.05] p-3">
         <DropdownMenu>
           <DropdownTrigger asChild>
-            <button className={cn("flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-white/[0.04] data-[state=open]:bg-white/[0.04]", collapsed && "justify-center")}>
+            <button className="flex w-full items-center gap-2.5 overflow-hidden rounded-lg p-1 text-left transition-colors hover:bg-white/[0.04] data-[state=open]:bg-white/[0.04]">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-50 text-xs font-semibold text-accent-600">
                 {initials(user.name)}
               </span>
-              {!collapsed && (
-                <>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-medium text-ink">{user.name}</span>
-                    <span className="block truncate text-[11px] text-muted">{user.email}</span>
-                  </span>
-                  <ChevronsUpDown className="h-4 w-4 shrink-0 text-faint" />
-                </>
-              )}
+              <span aria-hidden={collapsed} className={cn("flex min-w-0 flex-1 items-center gap-2.5 whitespace-nowrap transition-opacity", SYNC, collapsed ? "opacity-0" : "opacity-100")}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-medium text-ink">{user.name}</span>
+                  <span className="block truncate text-[11px] text-muted">{user.email}</span>
+                </span>
+                <ChevronsUpDown className="h-4 w-4 shrink-0 text-faint" />
+              </span>
             </button>
           </DropdownTrigger>
           <DropdownContent align="start" className="w-60">
