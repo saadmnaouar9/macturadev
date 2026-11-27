@@ -9,6 +9,7 @@ import type { ReportsData } from "@/lib/reports";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Card, CardHeader } from "@/components/ui/card";
+import { STAT_CELL, STAT_STRIP } from "@/components/ui/stat-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { formatCompactMAD, formatMAD, formatRate } from "@/lib/money";
@@ -116,12 +117,12 @@ export function ReportsView({ data, from, to, today }: { data: ReportsData; from
         </div>
       </section>
 
-      <dl className="mb-6 grid grid-cols-2 gap-x-8 gap-y-5 rounded-xl border border-line-soft bg-surface px-5 py-4 xl:grid-cols-4">
+      <dl className={`${STAT_STRIP} mb-6 lg:grid-cols-4`}>
         {kpis.map((k) => (
-          <div key={k.label} className="min-w-0">
-            <dt className="text-[13px] text-muted">{k.label}</dt>
-            <dd className={cn("mt-1 truncate text-xl font-semibold tracking-tight tabular", k.tone ?? "text-ink")}><AnimatedNumber value={k.value} kind="mad" /></dd>
-            <dd className="mt-0.5 text-xs text-faint">{k.sub}</dd>
+          <div key={k.label} className={STAT_CELL}>
+            <dt className="text-[13px] font-medium text-muted">{k.label}</dt>
+            <dd className={cn("mt-1.5 truncate text-2xl font-semibold leading-tight tracking-tight tabular", k.tone ?? "text-ink")}><AnimatedNumber value={k.value} kind="mad" /></dd>
+            <dd className="mt-1 text-xs text-faint">{k.sub}</dd>
             {k.bar !== undefined && (
               <div className="mt-2 h-1.5 overflow-hidden rounded-sm bg-subtle" role="img" aria-label={`Marge : ${Math.round(k.bar)} % du chiffre d'affaires`}>
                 <motion.div className="h-full bg-emerald-600" initial={{ width: 0 }} animate={{ width: `${k.bar}%` }} transition={{ duration: 0.8, delay: 0.2, ease }} />

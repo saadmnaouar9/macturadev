@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { MoreHorizontal, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { STAT_CELL, STAT_STRIP } from "@/components/ui/stat-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -222,12 +223,12 @@ export function ResourceView(p: ResourceViewProps) {
       />
       {p.summaryNode}
       {!p.summaryNode && p.summary && (
-        <dl className={cn("mb-4 grid grid-cols-2 gap-x-8 gap-y-5 rounded-xl border border-line-soft bg-surface px-5 py-4", p.summary.length >= 4 ? "lg:grid-cols-4" : p.summary.length === 3 ? "lg:grid-cols-3" : "")}>
+        <dl className={cn(STAT_STRIP, "mb-4", p.summary.length >= 4 ? "lg:grid-cols-4" : p.summary.length === 3 ? "lg:grid-cols-3" : "")}>
           {p.summary.map((s) => (
-            <div key={s.label} className="min-w-0">
-              <dt className="text-[13px] text-muted">{s.label}</dt>
-              <dd className={cn("mt-1 truncate text-xl font-semibold tracking-tight tabular", toneCls[s.tone ?? "default"])}>{s.value}</dd>
-              {s.sub && <dd className="mt-0.5 truncate text-xs text-faint">{s.sub}</dd>}
+            <div key={s.label} className={STAT_CELL}>
+              <dt className="text-[13px] font-medium text-muted">{s.label}</dt>
+              <dd className={cn("mt-1.5 truncate text-2xl font-semibold leading-tight tracking-tight tabular", toneCls[s.tone ?? "default"])}>{s.value}</dd>
+              {s.sub && <dd className="mt-1 truncate text-xs text-faint">{s.sub}</dd>}
             </div>
           ))}
         </dl>
