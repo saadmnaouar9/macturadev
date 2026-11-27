@@ -44,7 +44,13 @@ function withStableIds(base: PrismaClient): PrismaClient {
 
 export function createDemoClient(): PrismaClient {
   const pg = new PGlite();
-  const base = new PrismaClient({ adapter: new PrismaPGlite(pg) as never, log: ["error"] });
+  const logQueries = process.env.LOG_QUERIES === "1"; // diagnostic de performance (désactivé par défaut) : une ligne par requête SQL avec sa durée
+  const base = new PrismaClient({ adapter: new PrismaPGlite(pg) as never, log: logQueries ? [{ emit: "event", level: "query" }, "error"] : ["error"] });
+  if (logQueries) {
+    (base as unknown as { $on: (e: string, cb: (q: { duration: number; query: string }) => void) => void }).$on("query", (q) =>
+      console.log(`[sql] ${String(q.duration).padStart(4)}ms ${q.query.replace(/\s+/g, " ").slice(0, 110)}`),
+    );
+  }
 
   const ready = (async () => {
     await pg.waitReady;
