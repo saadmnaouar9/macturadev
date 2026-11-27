@@ -59,6 +59,20 @@ export function TasksBoard({ tasks, projects, members, canWrite, canDelete, coun
   const [drawer, setDrawer] = useState<{ open: boolean; task: TaskRow | null }>({ open: false, task: null });
   const today = todayUTC().getTime();
 
+  // Glisser-déposer : tâche en cours de déplacement, colonne survolée, et statuts « optimistes » (affichés avant la réponse du serveur)
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overCol, setOverCol] = useState<TaskStatus | null>(null);
+  const [pending, setPending] = useState<Record<string, TaskStatus>>({});
+  const view = useMemo(() => tasks.map((t) => (pending[t.id] ? { ...t, status: pending[t.id] } : t)), [tasks, pending]);
+  // Dès que les données serveur reflètent le déplacement, le statut optimiste n'est plus nécessaire
+  useEffect(() => {
+    setPending((p) => {
+      const next = Object.fromEntries(Object.entries(p).filter(([id, st]) => tasks.find((t) => t.id === id)?.status !== st));
+      return Object.keys(next).length === Object.keys(p).length ? p : next;
+    });
+  }, [tasks]);
+  const dragStatus = dragId ? view.find((t) => t.id === dragId)?.status ?? null : null;
+
   const fields: FieldDef[] = useMemo(() => [
     { name: "title", label: "Titre", type: "text", required: true, span: true },
     { name: "description", label: "Description", type: "textarea" },
@@ -83,9 +97,13 @@ export function TasksBoard({ tasks, projects, members, canWrite, canDelete, coun
   }, []);
 
   const move = async (t: TaskRow, status: TaskStatus) => {
+    setPending((p) => ({ ...p, [t.id]: status }));
     const res = await setTaskStatus(t.id, status);
     // setTaskStatus appelle revalidatePath : la réponse de l'action contient déjà les données à jour (pas de refresh supplémentaire)
-    if (!res.ok) toast.error(res.error);
+    if (!res.ok) {
+      setPending((p) => { const n = { ...p }; delete n[t.id]; return n; }); // refus du serveur : la carte revient à sa place
+      toast.error(res.error);
+    }
   };
   const remove = async (t: TaskRow) => {
     if (!(await confirm({ title: "Supprimer cette tâche ?", description: t.title, confirmLabel: "Supprimer", danger: true }))) return;
@@ -114,9 +132,20 @@ export function TasksBoard({ tasks, projects, members, canWrite, canDelete, coun
 
       <div className="grid gap-4 lg:grid-cols-3">
         {COLUMNS.map((col, ci) => {
-          const items = tasks.filter((t) => t.status === col.status);
+          const items = view.filter((t) => t.status === col.status);
+          const dropping = canWrite && overCol === col.status && dragStatus !== null && dragStatus !== col.status;
           return (
-            <motion.section key={col.status} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: ci * 0.06, ease }} className="flex min-h-[200px] flex-col rounded-lg bg-subtle p-2.5" aria-label={TASK_STATUS[col.status].label}>
+            <motion.section key={col.status} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: ci * 0.06, ease }} onDragOver={(e) => { if (!canWrite || !dragId) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (overCol !== col.status) setOverCol(col.status); }}
+              onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverCol((o) => (o === col.status ? null : o)); }}
+              onDrop={(e) => {
+                if (!canWrite) return;
+                e.preventDefault();
+                const t = view.find((x) => x.id === (e.dataTransfer.getData("text/plain") || dragId));
+                setOverCol(null); setDragId(null);
+                if (t && t.status !== col.status) move(t, col.status);
+              }}
+              className={cn("flex min-h-[200px] flex-col rounded-lg bg-subtle p-2.5 transition-[background-color,box-shadow] duration-200", dropping && "bg-brand-500/[0.07] ring-2 ring-inset ring-brand-500/40")}
+              aria-label={TASK_STATUS[col.status].label}>
               <header className="flex items-center gap-2 px-2 pb-2.5 pt-1.5">
                 <span className={cn("h-2 w-2 rounded-full", col.accent)} />
                 <h2 className="text-[13px] font-semibold text-ink">{TASK_STATUS[col.status].label}</h2>
@@ -129,7 +158,14 @@ export function TasksBoard({ tasks, projects, members, canWrite, canDelete, coun
                     const prev = COLUMNS[ci - 1]?.status;
                     const next = COLUMNS[ci + 1]?.status;
                     return (
-                      <motion.li key={t.id} layout="position" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.25, ease }} className="group rounded-xl bg-surface p-3 shadow-[var(--shadow-ring),var(--shadow-xs)] transition-shadow hover:shadow-[var(--shadow-ring),var(--shadow-md)]">
+                      <li
+                        key={t.id}
+                        draggable={canWrite}
+                        onDragStart={(e) => { e.dataTransfer.setData("text/plain", t.id); e.dataTransfer.effectAllowed = "move"; setDragId(t.id); }}
+                        onDragEnd={() => { setDragId(null); setOverCol(null); }}
+                        className="list-none"
+                      >
+                      <motion.div layout="position" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: dragId === t.id ? 0.45 : 1, scale: dragId === t.id ? 0.98 : 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.25, ease }} className={cn("group rounded-xl bg-surface p-3 shadow-[var(--shadow-ring),var(--shadow-xs)] transition-shadow hover:shadow-[var(--shadow-ring),var(--shadow-md)]", canWrite && "cursor-grab active:cursor-grabbing")}>
                         <div className="flex items-start gap-2.5">
                           {canWrite && (
                             <button onClick={() => move(t, t.status === "DONE" ? "TODO" : "DONE")} className={cn("mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border transition-colors", t.status === "DONE" ? "border-emerald-500 bg-emerald-500 text-white" : "border-line-strong hover:border-emerald-500")} aria-label={t.status === "DONE" ? "Rouvrir la tâche" : "Marquer comme terminée"}>
@@ -155,11 +191,15 @@ export function TasksBoard({ tasks, projects, members, canWrite, canDelete, coun
                             {t.assigneeName && <span title={t.assigneeName} className="ml-1 flex h-6 w-6 items-center justify-center rounded-full bg-accent-50 text-[10px] font-semibold text-accent-600">{initials(t.assigneeName)}</span>}
                           </span>
                         </div>
-                      </motion.li>
+                      </motion.div>
+                      </li>
                     );
                   })}
                 </AnimatePresence>
-                {items.length === 0 && (
+                {dropping && (
+                  <li className="flex items-center justify-center rounded-xl border border-dashed border-brand-500/60 px-3 py-5 text-xs font-medium text-brand-700" aria-hidden>Déposer ici</li>
+                )}
+                {items.length === 0 && !dropping && (
                   <li className="flex flex-col items-center gap-1.5 rounded-xl border border-dashed border-line-strong px-3 py-8 text-center text-xs text-faint"><ListChecks className="h-4 w-4" /> Aucune tâche</li>
                 )}
               </ul>
