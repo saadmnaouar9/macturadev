@@ -5,12 +5,12 @@ import { Logo } from "@/components/brand";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-/** Pastilles flottantes du panneau de marque (position, libellé, durée du flottement) */
+/** Pastilles du panneau de marque (position, libellé) */
 const PILLS = [
-  { label: "Factures & devis", cls: "right-8 top-24", dur: 6.5 },
-  { label: "Suivi des paiements", cls: "left-8 top-[23%]", dur: 7.5 },
-  { label: "TVA automatique", cls: "right-8 top-[46%]", dur: 6 },
-  { label: "Trésorerie en temps réel", cls: "right-12 bottom-[13%]", dur: 8 },
+  { label: "Factures & devis", cls: "right-8 top-24" },
+  { label: "Suivi des paiements", cls: "left-8 top-[23%]" },
+  { label: "TVA automatique", cls: "right-8 top-[46%]" },
+  { label: "Trésorerie en temps réel", cls: "right-12 bottom-[13%]" },
 ] as const;
 
 const AVATARS = [
@@ -47,8 +47,8 @@ export function SplitAuth({ children }: { children: React.ReactNode }) {
               key={p.label}
               aria-hidden
               initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1, y: [0, -8, 0] }}
-              transition={{ opacity: { duration: 0.6, delay: 0.3 + i * 0.12 }, scale: { duration: 0.6, delay: 0.3 + i * 0.12 }, y: { duration: p.dur, repeat: Infinity, ease: "easeInOut", delay: i * 0.6 } }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ opacity: { duration: 0.6, delay: 0.3 + i * 0.12 }, scale: { duration: 0.6, delay: 0.3 + i * 0.12 } }}
               className={`bp-pill absolute z-10 ${p.cls}`}
             >
               {p.label}

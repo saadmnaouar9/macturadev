@@ -363,9 +363,6 @@ html[data-theme="light"] {
 .pop[data-state="delayed-open"] { animation: pop-in 160ms var(--ease-out-expo); }
 
 /* ───────────── Pages d'authentification : thème « espace » ───────────── */
-@keyframes space-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-
-.space-logo { animation: space-float 6s ease-in-out infinite; }
 .space-card { background: rgb(22 20 60 / 0.72); box-shadow: 0 0 0 1px rgba(160, 154, 232, 0.22), 0 24px 60px -24px rgba(0, 0, 0, 0.6); }
 .space-input:-webkit-autofill, .space-input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #150f2e inset; -webkit-text-fill-color: #fff; caret-color: #fff; }
 
