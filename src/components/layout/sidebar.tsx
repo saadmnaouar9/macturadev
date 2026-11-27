@@ -180,13 +180,14 @@ export function SidebarContent({
       </Link>
 
       <div className="px-3 pb-3 pt-1">
-        <div className="flex items-center gap-2.5 overflow-hidden rounded-lg bg-white/[0.03] px-1.5 py-2 ring-1 ring-inset ring-white/[0.04]">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-brand-600 text-[11px] font-bold text-white shadow-sm">
+        {/* Entreprise : avatar à gauche (position fixe : il ne bouge pas quand la barre se replie), nom et rôle en fondu */}
+        <div className="flex items-center gap-3 overflow-hidden rounded-xl bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.07] transition-colors hover:bg-white/[0.06]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-[11px] font-bold tracking-wide text-white shadow-[var(--shadow-sm)]">
             {initials(user.companyName)}
           </div>
-          <div aria-hidden={collapsed} className={cn("min-w-0 whitespace-nowrap transition-opacity", TEXT(collapsed))}>
-            <p className="truncate text-[13px] font-semibold text-ink">{user.companyName}</p>
-            <p className="truncate text-[11px] text-muted">{ROLE_LABELS[user.role]}</p>
+          <div aria-hidden={collapsed} className={cn("min-w-0 flex-1 whitespace-nowrap pr-2 transition-opacity", TEXT(collapsed))}>
+            <p className="truncate text-[13.5px] font-semibold leading-tight tracking-tight text-ink">{user.companyName}</p>
+            <p className="mt-0.5 truncate text-[11.5px] leading-tight text-muted">{ROLE_LABELS[user.role]}</p>
           </div>
         </div>
       </div>
