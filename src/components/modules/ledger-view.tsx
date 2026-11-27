@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "@/components/ui/fast-link";
 import { useRouter } from "next/navigation";
 import { m as motion } from "framer-motion";
@@ -17,6 +17,7 @@ import { AnimatedNumber } from "@/components/ui/animated-number";
 import { DropdownContent, DropdownItem, DropdownMenu, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
 import { useConfirm } from "@/components/ui/confirm";
 import { PageHeader } from "@/components/ui/page-header";
+import { ViewToggle, type ViewMode } from "@/components/ui/view-toggle";
 import { FilterTabs, ListState, Pagination, Row, SearchInput, Table, Td, Th, THead } from "@/components/data/list-state";
 import { CrudDrawer, toFormValues, type FieldDef } from "@/components/data/crud-form";
 import { centsToInput, formatCompactMAD, formatMAD, parseAmountToCents } from "@/lib/money";
@@ -44,6 +45,52 @@ const ease = [0.16, 1, 0.3, 1] as const;
 const CashflowChart = dynamic(() => import("./cashflow-chart").then((m) => m.CashflowChart), { ssr: false, loading: () => <div className="skeleton h-full w-full" /> });
 const C_IN = "var(--chart-1)";
 const C_OUT = "var(--chart-2)";
+
+const VIEW_KEY = "mactura.ledger.view";
+
+/** Carte d'un mouvement : sens, date, libellé, montant en évidence, solde et actions ; apparition échelonnée, légère élévation au survol. */
+function MovementCard({ r, index, isCash, canWrite, canDelete, onEdit, onRemove }: { r: LedgerRow; index: number; isCash: boolean; canWrite: boolean; canDelete: boolean; onEdit: (r: LedgerRow) => void; onRemove: (r: LedgerRow) => void }) {
+  const incoming = r.direction === "IN";
+  return (
+    <motion.li
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay: Math.min(index, 11) * 0.035, ease }}
+      className="group flex flex-col rounded-xl border border-line-soft bg-surface p-4 shadow-[var(--shadow-xs)] transition duration-300 hover:-translate-y-0.5 hover:border-line hover:shadow-[var(--shadow-md)]"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-2 text-xs text-muted">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-subtle text-ink-soft ring-1 ring-inset ring-line-soft" aria-hidden>
+            {incoming ? <ArrowDownLeft className="h-3.5 w-3.5" /> : <ArrowUpRight className="h-3.5 w-3.5" />}
+          </span>
+          <span className="tabular">{formatDate(r.date)}</span>
+        </span>
+        {!isCash ? (
+          <Badge tone={r.account === "CASH" ? "success" : "info"} dot={false}>{r.account === "CASH" ? "Caisse" : "Banque"}</Badge>
+        ) : r.category ? (
+          <span className="max-w-[55%] truncate rounded-full bg-subtle px-2.5 py-0.5 text-[11.5px] font-medium text-ink-soft ring-1 ring-inset ring-line-soft">{r.category}</span>
+        ) : null}
+      </div>
+      <p className="mt-3 line-clamp-2 text-[14px] font-medium leading-snug text-ink">{r.href ? <Link href={r.href} className="hover:text-brand-700">{r.label}</Link> : r.label}</p>
+      {(r.detail || r.reference || (!isCash && r.category)) && <p className="mt-0.5 truncate text-xs text-muted">{[r.detail, r.reference, !isCash ? r.category : null].filter(Boolean).join(" · ")}</p>}
+      <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+        <div className="min-w-0">
+          <p className={cn("truncate text-lg font-semibold leading-tight tabular", incoming ? "text-emerald-700" : "text-ink")}>{incoming ? "+" : "−"}{formatMAD(r.amount)}</p>
+          <p className={cn("mt-0.5 truncate text-xs tabular", r.balanceAfter < 0 ? "text-rose-600" : "text-muted")}>Solde {formatMAD(r.balanceAfter)}</p>
+        </div>
+        {r.entryId && canWrite && (
+          <DropdownMenu>
+            <DropdownTrigger asChild><button className="shrink-0 rounded-md p-1.5 text-faint opacity-60 transition hover:bg-subtle hover:text-ink group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100" aria-label="Actions"><Pencil className="h-3.5 w-3.5" /></button></DropdownTrigger>
+            <DropdownContent>
+              <DropdownItem onSelect={() => onEdit(r)}><Pencil /> Modifier</DropdownItem>
+              {canDelete && (<><DropdownSeparator /><DropdownItem danger onSelect={() => onRemove(r)}><Trash2 /> Supprimer</DropdownItem></>)}
+            </DropdownContent>
+          </DropdownMenu>
+        )}
+      </div>
+    </motion.li>
+  );
+}
 
 export function LedgerView(p: {
   mode: "caisse" | "tresorerie";
@@ -82,6 +129,14 @@ export function LedgerView(p: {
   );
   const initial = toFormValues(fields, drawer.row as unknown as Record<string, unknown> | null, { direction: "IN", account: isCash ? "CASH" : "BANK", date: new Date().toISOString().slice(0, 10) });
 
+  const [view, setView] = useState<ViewMode>("grid");
+  useEffect(() => {
+    try { const v = localStorage.getItem(VIEW_KEY); if (v === "grid" || v === "table") setView(v); } catch { /* stockage indisponible */ }
+  }, []);
+  const changeView = (m: ViewMode) => {
+    setView(m);
+    try { localStorage.setItem(VIEW_KEY, m); } catch { /* ignoré */ }
+  };
   const remove = async (r: LedgerRow) => {
     if (!r.entryId || !(await confirm({ title: "Supprimer cette opération ?", description: r.label, confirmLabel: "Supprimer", danger: true }))) return;
     const res = await deleteCashEntry(r.entryId);
@@ -220,12 +275,16 @@ export function LedgerView(p: {
               <FilterTabs param="flow" layoutId="ledger-flow" options={[{ value: "", label: "Tous les mouvements" }, { value: "in", label: "Entrées" }, { value: "out", label: "Sorties" }]} />
               {!isCash && (<><div className="hidden h-5 w-px bg-line sm:block" /><FilterTabs param="account" layoutId="ledger-account" options={[{ value: "", label: "Tous comptes" }, { value: "BANK", label: "Banque" }, { value: "CASH", label: "Caisse" }]} /></>)}
             </div>
-            <SearchInput placeholder="Libellé, tiers, référence…" />
+            <div className="flex items-center gap-2">
+              <SearchInput placeholder="Libellé, tiers, référence…" />
+              <ViewToggle mode={view} onChange={changeView} layoutId="ledger-view-toggle" />
+            </div>
           </div>
           {p.rows.length === 0 ? (
             <EmptyState icon={Wallet} title="Aucun mouvement" description={p.hasQuery ? "Modifiez la recherche ou les filtres." : "Les paiements enregistrés et vos opérations manuelles apparaîtront ici."} action={p.canWrite && !p.hasQuery && <Button onClick={() => setDrawer({ open: true, row: null })}><Plus className="h-4 w-4" /> Nouvelle opération</Button>} />
           ) : (
             <>
+              {view === "table" ? (
               <Table>
                 <THead>
                   <Th>Date</Th>
@@ -274,6 +333,13 @@ export function LedgerView(p: {
                   ))}
                 </tbody>
               </Table>
+              ) : (
+              <ul className={cn("grid gap-3 p-4 sm:grid-cols-2", isCash ? "xl:grid-cols-3" : "xl:grid-cols-3")}>
+                {p.rows.map((r, i) => (
+                  <MovementCard key={r.id} r={r} index={i} isCash={isCash} canWrite={p.canWrite} canDelete={p.canDelete} onEdit={(row) => setDrawer({ open: true, row })} onRemove={remove} />
+                ))}
+              </ul>
+              )}
               <Pagination page={p.page} pageSize={p.pageSize} total={p.total} />
             </>
           )}
