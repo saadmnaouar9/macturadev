@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import type { Prisma } from "@prisma/client";
-import { Clock } from "lucide-react";
 import { requireAuth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PAGE_SIZE, parseListParams } from "@/lib/list-params";
 import { PageContainer, PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
 import { FilterTabs, ListState, Pagination, SearchInput } from "@/components/data/list-state";
-import { JournalFeed, type JournalRow } from "@/components/modules/journal-feed";
+import { JournalEmpty, JournalFeed, type JournalRow } from "@/components/modules/journal-feed";
 
 export const metadata: Metadata = { title: "Journal d'activité" };
 
@@ -60,7 +58,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           <SearchInput placeholder="Rechercher dans le journal…" className="xl:w-72" />
         </div>
         {rows.length === 0 ? (
-          <Card><EmptyState icon={Clock} title="Aucune activité" description="Aucun événement ne correspond à ces critères." /></Card>
+          <Card><JournalEmpty /></Card>
         ) : (
           <>
             <JournalFeed rows={feed} total={total} />

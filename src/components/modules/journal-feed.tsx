@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "@/components/ui/fast-link";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ViewToggle, type ViewMode } from "@/components/ui/view-toggle";
 import { Row, Table, Td, Th, THead } from "@/components/data/list-state";
 import type { Tone } from "@/lib/status";
@@ -139,6 +140,11 @@ function CardFeed({ rows }: { rows: JournalRow[] }) {
       ))}
     </div>
   );
+}
+
+/** État vide (composant client : l'icône est une fonction, elle ne peut pas être passée depuis la page serveur). */
+export function JournalEmpty() {
+  return <EmptyState icon={Clock} title="Aucune activité" description="Aucun événement ne correspond à ces critères." />;
 }
 
 /** Journal d'activité : cartes animées regroupées par jour, avec bascule vers le tableau d'origine. */
