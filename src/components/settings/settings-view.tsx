@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
@@ -419,22 +420,30 @@ function TeamTab({ members, canManage }: { members: Props["members"]; canManage:
   );
 }
 
-/** Carte de formulaire du profil : en-tête avec icône, contenu, pied d'actions */
-function ProfileCard({ icon: Icon, title, description, tone, footer, children, delay = 0 }: { icon: typeof UserRound; title: string; description?: string; tone: string; footer: React.ReactNode; children: React.ReactNode; delay?: number }) {
+/** Carte de formulaire du profil : en-tête (icône neutre, titre, description) séparé du contenu, pied d'actions ; légère élévation au survol */
+function ProfileCard({ icon: Icon, title, description, footer, children, delay = 0 }: { icon: typeof UserRound; title: string; description?: string; tone?: string; footer: React.ReactNode; children: React.ReactNode; delay?: number }) {
   return (
-    <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay, ease }} className="overflow-hidden rounded-xl border border-line-soft bg-surface shadow-[var(--shadow-sm)]">
-      <div className="flex items-center gap-3.5 px-5 pb-1 pt-5 sm:px-6">
-        <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", tone)}><Icon className="h-5 w-5" /></span>
-        <div>
+    <motion.section
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay, ease }}
+      className="overflow-hidden rounded-xl border border-line-soft bg-surface shadow-[var(--shadow-sm)] transition-shadow duration-300 hover:shadow-[var(--shadow-md)]"
+    >
+      <div className="flex items-center gap-3.5 border-b border-line-soft px-5 py-4 sm:px-6">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-subtle text-ink-soft ring-1 ring-inset ring-line-soft"><Icon className="h-[18px] w-[18px]" /></span>
+        <div className="min-w-0">
           <h3 className="text-[15px] font-semibold tracking-tight text-ink">{title}</h3>
           {description && <p className="text-[13px] text-muted">{description}</p>}
         </div>
       </div>
-      <div className="px-5 py-5 sm:px-6">{children}</div>
-      <div className="flex items-center justify-end gap-3 border-t border-line-soft bg-canvas/40 px-5 py-3 sm:px-6">{footer}</div>
+      <div className="px-5 py-5 sm:px-6 sm:py-6">{children}</div>
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line-soft bg-canvas/40 px-5 py-3.5 sm:px-6">{footer}</div>
     </motion.section>
   );
 }
+
+/** Bandeau de couverture : une version par thème. Pour changer l'image, remplacez ces deux fichiers (1600 × 320 px conseillés, même nom) ou modifiez les chemins. */
+const PROFILE_COVER = { dark: "/brand/profile-cover.jpg", light: "/brand/profile-cover-light.jpg" } as const;
 
 /** Force indicative du mot de passe (affichage uniquement : les règles réelles restent celles du serveur) */
 function strengthOf(pw: string) {
@@ -462,16 +471,34 @@ function ProfileTab({ profile, role }: { profile: Props["profile"]; role?: Role 
   const S = STRENGTH[pw.values.next ? strength : 0];
   const matches = pw.values.confirm.length > 0 && pw.values.confirm === pw.values.next;
   return (
-    <div className="space-y-4">
-      {/* Identité */}
-      <motion.section initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }} className="relative overflow-hidden rounded-xl border border-line-soft bg-surface shadow-[var(--shadow-sm)]">
-        <div className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-xl font-semibold text-white">{initials(profile.name)}</span>
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-lg font-semibold tracking-tight text-ink">{profile.name}</h2>
+    <div className="space-y-5">
+      {/* Identité : bandeau de couverture, puis fiche de profil dont l'avatar chevauche le bandeau */}
+      <motion.section
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease }}
+        className="overflow-hidden rounded-xl border border-line-soft bg-surface shadow-[var(--shadow-sm)] transition-shadow duration-300 hover:shadow-[var(--shadow-md)]"
+      >
+        <div className="relative h-32 overflow-hidden bg-[#0b0a22] sm:h-40 lg:h-48" aria-hidden>
+          <motion.div initial={{ scale: 1.06, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease }} className="absolute inset-0">
+            <Image src={PROFILE_COVER.dark} alt="" fill priority sizes="(min-width: 1024px) 900px, 100vw" className="object-cover [[data-theme=light]_&]:hidden" />
+            <Image src={PROFILE_COVER.light} alt="" fill priority sizes="(min-width: 1024px) 900px, 100vw" className="hidden object-cover [[data-theme=light]_&]:block" />
+          </motion.div>
+        </div>
+        <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:gap-5 sm:px-6 sm:pb-6">
+          <motion.span
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.12, ease }}
+            className="relative z-10 -mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-brand-500 text-2xl font-semibold text-white shadow-[var(--shadow-md)] ring-4 ring-surface sm:-mt-12 sm:h-24 sm:w-24 sm:text-3xl"
+          >
+            {initials(profile.name)}
+          </motion.span>
+          <div className="min-w-0 flex-1 sm:pb-1">
+            <h2 className="truncate text-xl font-semibold tracking-tight text-ink">{profile.name}</h2>
             <p className="truncate text-[13px] text-muted">{profile.email}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:pb-1">
             {role && <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-500/12 px-3 py-1.5 text-xs font-semibold text-brand-700"><ShieldCheck className="h-3.5 w-3.5" />{ROLE_LABELS[role]}</span>}
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-3 py-1.5 text-xs font-semibold text-emerald-700"><Check className="h-3.5 w-3.5" />Compte sécurisé</span>
           </div>
@@ -496,7 +523,7 @@ function ProfileTab({ profile, role }: { profile: Props["profile"]; role?: Role 
           delay={0.16}
           footer={
             <>
-              <button type="button" onClick={() => setShow((v) => !v)} className="mr-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-subtle hover:text-ink" aria-pressed={show}>
+              <button type="button" onClick={() => setShow((v) => !v)} className="mr-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-subtle hover:text-ink" aria-pressed={show}>
                 {show ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {show ? "Masquer" : "Afficher"} les mots de passe
               </button>
               <Button type="submit" loading={pw.pending}><KeyRound className="h-4 w-4" /> Modifier le mot de passe</Button>
