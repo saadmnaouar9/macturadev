@@ -14,8 +14,8 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      // Ressources statiques de marque et de carte : cache long (revalidation 1 jour au-delà de 7 jours).
-      ...["/brand/:path*", "/maplibre/:path*"].map((source) => ({
+      // Ressources statiques de marque : cache long (revalidation 1 jour au-delà de 7 jours).
+      ...["/brand/:path*"].map((source) => ({
         source,
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
       })),

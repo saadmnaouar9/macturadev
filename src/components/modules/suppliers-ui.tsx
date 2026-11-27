@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { AlertTriangle, Banknote, Clock, MapPin, Truck, type LucideIcon } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { Skeleton } from "@/components/ui/skeleton";
+import { STAT_CELL, STAT_STRIP } from "@/components/ui/stat-card";
 import type { CardApi } from "@/components/data/resource-view";
 import { cityCoords } from "@/lib/geo";
 import { formatMAD } from "@/lib/money";
@@ -14,7 +15,7 @@ import type { MapPoint } from "./suppliers-map";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 // Leaflet n'est chargé qu'après l'affichage de la page, et uniquement côté navigateur
-const SuppliersMap = dynamic(() => import("./suppliers-map"), { ssr: false, loading: () => <Skeleton className="h-[400px] w-full rounded-none lg:h-[460px]" /> });
+const SuppliersMap = dynamic(() => import("./suppliers-map"), { ssr: false, loading: () => <Skeleton className="h-[400px] w-full rounded-none lg:h-[480px]" /> });
 
 export interface SupplierStats {
   count: number;
@@ -22,45 +23,34 @@ export interface SupplierStats {
   dueCount: number;
 }
 
-const TONES = {
-  brand: "text-muted",
-  orange: "text-muted",
-  emerald: "text-muted",
-  rose: "text-muted",
-} as const;
-
-function Kpi({ icon: Icon, label, sub, tone, index, children }: { icon: LucideIcon; label: string; sub: string; tone: keyof typeof TONES; index: number; children: React.ReactNode }) {
+/** Chiffre de synthèse : filets fins entre colonnes (même style que les autres pages) */
+function Kpi({ label, sub, alert, children }: { label: string; sub: string; alert?: boolean; children: React.ReactNode }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: index * 0.06, ease: EASE }} className="group flex items-center gap-3.5 rounded-xl border border-line-soft bg-surface p-4 shadow-[var(--shadow-xs)] transition-shadow hover:shadow-[var(--shadow-md)]">
-      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ", TONES[tone])}><Icon className="h-5 w-5" /></span>
-      <div className="min-w-0">
-        <p className="truncate text-xs font-medium text-muted">{label}</p>
-        <p className="mt-0.5 text-base font-semibold tracking-tight tabular text-ink sm:text-xl">{children}</p>
-        <p className="truncate text-[11px] text-faint">{sub}</p>
-      </div>
-    </motion.div>
+    <div className={STAT_CELL}>
+      <p className="text-[13px] font-medium text-muted">{label}</p>
+      <p className={cn("mt-1.5 truncate text-xl font-semibold leading-tight tracking-tight tabular sm:text-2xl", alert ? "text-rose-700" : "text-ink")}>{children}</p>
+      <p className="mt-1 truncate text-xs text-faint">{sub}</p>
+    </div>
   );
 }
 
-/** Synthèse des fournisseurs + carte interactive (villes, soldes à payer) */
+/** Synthèse des fournisseurs + carte interactive 2D (villes, soldes à payer) */
 export function SuppliersPanel({ stats, points }: { stats: SupplierStats; points: MapPoint[] }) {
   const cities = new Set(points.map((p) => (cityCoords(p.city) ? p.city : null)).filter(Boolean)).size;
   return (
     <>
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi index={0} tone="brand" icon={Truck} label="Fournisseurs" sub="dans votre carnet"><AnimatedNumber value={stats.count} kind="int" /></Kpi>
-        <Kpi index={1} tone="orange" icon={Banknote} label="Total à payer" sub="factures d'achat non soldées"><AnimatedNumber value={stats.payable} kind="mad" /></Kpi>
-        <Kpi index={2} tone={stats.dueCount > 0 ? "rose" : "emerald"} icon={stats.dueCount > 0 ? AlertTriangle : Clock} label="À régler" sub={stats.dueCount > 0 ? "fournisseurs avec un solde" : "aucun solde en attente"}><AnimatedNumber value={stats.dueCount} kind="int" /></Kpi>
-        <Kpi index={3} tone="emerald" icon={MapPin} label="Villes couvertes" sub="sur la carte ci-dessous"><AnimatedNumber value={cities} kind="int" /></Kpi>
-      </div>
-      <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2, ease: EASE }} className="mb-4 overflow-hidden rounded-xl border border-line-soft bg-surface shadow-[var(--shadow-sm)]">
-        <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
-          <div className="flex items-center gap-3">
-            <MapPin className="h-[18px] w-[18px] text-muted" />
-            <div>
-              <h2 className="text-[15px] font-semibold tracking-tight text-ink">Carte des fournisseurs</h2>
-              <p className="text-xs text-muted">Répartition par ville · cliquez sur un repère pour voir les fournisseurs</p>
-            </div>
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }} className={`${STAT_STRIP} lg:grid-cols-4`}>
+        <Kpi label="Fournisseurs" sub="dans votre carnet"><AnimatedNumber value={stats.count} kind="int" /></Kpi>
+        <Kpi label="Total à payer" sub="factures d'achat non soldées"><AnimatedNumber value={stats.payable} kind="mad" /></Kpi>
+        <Kpi label="À régler" alert={stats.dueCount > 0} sub={stats.dueCount > 0 ? "fournisseurs avec un solde" : "aucun solde en attente"}><AnimatedNumber value={stats.dueCount} kind="int" /></Kpi>
+        <Kpi label="Villes couvertes" sub="sur la carte ci-dessous"><AnimatedNumber value={cities} kind="int" /></Kpi>
+      </motion.div>
+      <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.12, ease: EASE }} className="mb-5 overflow-hidden rounded-xl border border-line-soft bg-surface shadow-[var(--shadow-sm)] transition-shadow duration-300 hover:shadow-[var(--shadow-md)]">
+        <div className="flex items-center gap-3.5 border-b border-line-soft px-5 py-4">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-subtle text-ink-soft ring-1 ring-inset ring-line-soft"><MapPin className="h-[18px] w-[18px]" /></span>
+          <div className="min-w-0">
+            <h2 className="text-[15px] font-semibold tracking-tight text-ink">Carte des fournisseurs</h2>
+            <p className="text-[13px] text-muted">Répartition par ville · cliquez sur un repère pour voir les fournisseurs</p>
           </div>
         </div>
         <SuppliersMap points={points} />
@@ -90,7 +80,7 @@ export function SupplierCard({ row, api }: { row: Row; api: CardApi }) {
         if (!api.editable || (e.target as HTMLElement).closest("button,a,[role=menuitem],[data-no-row-click]")) return;
         api.open();
       }}
-      className={cn("group relative flex flex-col overflow-hidden rounded-xl border border-line-soft bg-surface p-4 shadow-[var(--shadow-xs)] transition-shadow duration-300 hover:shadow-[var(--shadow-lg)]", api.editable && "cursor-pointer")}
+      className={cn("group relative flex flex-col overflow-hidden rounded-xl border border-line-soft bg-surface p-4 shadow-[var(--shadow-xs)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]", api.editable && "cursor-pointer")}
     >
       <div className="flex items-start gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-brand-700 ">{initials(name || "?")}</span>
