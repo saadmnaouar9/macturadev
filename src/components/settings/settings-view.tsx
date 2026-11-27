@@ -281,16 +281,35 @@ function TaxTab({ taxRates, canEdit }: { taxRates: Props["taxRates"]; canEdit: b
   );
 }
 
+/** Bandeau de couverture : une version par thème. Pour changer l'image, remplacez ces deux fichiers (1600 × 320 px conseillés, même nom) ou modifiez les chemins. */
+const PROFILE_COVER = { dark: "/brand/profile-cover.jpg", light: "/brand/profile-cover-light.jpg" } as const;
+
+/** Bandeau de couverture partagé (profil, équipe) : image décorative, rognée sur toute la largeur, apparition en douceur. */
+function CoverBanner({ className }: { className?: string }) {
+  return (
+    <div className={cn("relative overflow-hidden bg-[#0b0a22]", className)} aria-hidden>
+      <motion.div initial={{ scale: 1.06, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease }} className="absolute inset-0">
+        <Image src={PROFILE_COVER.dark} alt="" fill priority sizes="(min-width: 1024px) 900px, 100vw" className="object-cover [[data-theme=light]_&]:hidden" />
+        <Image src={PROFILE_COVER.light} alt="" fill priority sizes="(min-width: 1024px) 900px, 100vw" className="hidden object-cover [[data-theme=light]_&]:block" />
+      </motion.div>
+    </div>
+  );
+}
+
+/** Pastilles neutres de l'onglet Équipe (icône de rôle, étiquette de rôle) */
+const TILE = "bg-subtle text-ink-soft ring-1 ring-inset ring-line-soft";
+const CHIP = "bg-subtle text-ink-soft ring-1 ring-inset ring-line-soft";
+
 function TeamTab({ members, canManage }: { members: Props["members"]; canManage: boolean }) {
   const router = useRouter();
   const confirm = useConfirm();
   const [open, setOpen] = useState(false);
   const { values, set, setValues, errors, pending, submit } = useForm({ name: "", email: "", role: "MEMBER", password: "" });
   const ROLE_UI: Record<Role, { icon: typeof Crown; bubble: string; chip: string; avatar: string }> = {
-    OWNER: { icon: Crown, bubble: "text-muted", chip: "text-muted", avatar: "bg-amber-500" },
-    ADMIN: { icon: ShieldCheck, bubble: "text-muted", chip: "text-muted", avatar: "bg-brand-500" },
-    MEMBER: { icon: Pencil, bubble: "text-muted", chip: "text-muted", avatar: "bg-emerald-500" },
-    VIEWER: { icon: Eye, bubble: "text-muted", chip: "text-muted", avatar: "bg-brand-500" },
+    OWNER: { icon: Crown, bubble: TILE, chip: CHIP, avatar: "bg-brand-500" },
+    ADMIN: { icon: ShieldCheck, bubble: TILE, chip: CHIP, avatar: "bg-brand-500" },
+    MEMBER: { icon: Pencil, bubble: TILE, chip: CHIP, avatar: "bg-brand-500" },
+    VIEWER: { icon: Eye, bubble: TILE, chip: CHIP, avatar: "bg-brand-500" },
   };
   const count = (r: Role) => members.filter((m) => m.role === r).length;
   const roleCards: { role: Role; title: string; desc: string }[] = [
@@ -302,19 +321,20 @@ function TeamTab({ members, canManage }: { members: Props["members"]; canManage:
   return (
     <>
       <div className="space-y-4">
-        {/* En-tête : résumé de l'équipe */}
-        <motion.section initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }} className="relative overflow-hidden rounded-xl border border-line-soft bg-surface shadow-[var(--shadow-sm)]">
-          <div className="relative flex flex-col gap-5 p-5 sm:p-6 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-4">
-              <Users className="h-6 w-6 text-muted" />
-              <div>
-                <h2 className="text-lg font-semibold tracking-tight text-ink">Équipe</h2>
-                <p className="mt-0.5 text-[13px] text-muted">Chaque membre accède uniquement aux données de cette entreprise, selon son rôle.</p>
-              </div>
+        {/* En-tête : bandeau, titre, action, résumé de l'équipe */}
+        <motion.section initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} className="overflow-hidden rounded-xl border border-line-soft bg-surface shadow-[var(--shadow-sm)] transition-shadow duration-300 hover:shadow-[var(--shadow-md)]">
+          <CoverBanner className="h-24 sm:h-32" />
+          <div className="flex flex-col gap-4 px-5 pb-5 sm:px-6 md:flex-row md:items-end md:gap-5">
+            <motion.span initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.12, ease }} className="relative z-10 -mt-8 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-500 text-white shadow-[var(--shadow-md)] ring-4 ring-surface sm:-mt-10 sm:h-20 sm:w-20">
+              <Users className="h-7 w-7 sm:h-8 sm:w-8" />
+            </motion.span>
+            <div className="min-w-0 flex-1 md:pb-0.5">
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Équipe</h2>
+              <p className="mt-0.5 text-[13px] text-muted">Chaque membre accède uniquement aux données de cette entreprise, selon son rôle.</p>
             </div>
-            {canManage && <Button onClick={openAdd}><UserPlus className="h-4 w-4" /> Ajouter un membre</Button>}
+            {canManage && <Button onClick={openAdd} className="md:mb-0.5"><UserPlus className="h-4 w-4" /> Ajouter un membre</Button>}
           </div>
-          <div className="relative flex flex-wrap items-center gap-2 border-t border-line-soft bg-canvas/40 px-5 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2 border-t border-line-soft bg-canvas/40 px-5 py-3 sm:px-6">
             <span className="mr-1 text-2xl font-semibold tabular text-ink">{members.length}</span>
             <span className="mr-3 text-[13px] text-muted">membre{members.length > 1 ? "s" : ""}</span>
             {(["OWNER", "ADMIN", "MEMBER", "VIEWER"] as Role[]).filter((r) => count(r) > 0).map((r) => {
@@ -329,8 +349,8 @@ function TeamTab({ members, canManage }: { members: Props["members"]; canManage:
           {roleCards.map((r, i) => {
             const R = ROLE_UI[r.role];
             return (
-              <motion.div key={r.role} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease }} className="flex items-center gap-3 rounded-lg border border-line-soft bg-surface p-3.5 shadow-[var(--shadow-xs)]">
-                <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", R.bubble)}><R.icon className="h-5 w-5" /></span>
+              <motion.div key={r.role} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease }} className="flex items-center gap-3.5 rounded-xl border border-line-soft bg-surface p-4 shadow-[var(--shadow-xs)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]">
+                <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", R.bubble)}><R.icon className="h-5 w-5" /></span>
                 <span className="min-w-0">
                   <span className="block text-[13px] font-semibold text-ink">{r.title}</span>
                   <span className="block text-xs text-muted">{r.desc}</span>
@@ -346,9 +366,9 @@ function TeamTab({ members, canManage }: { members: Props["members"]; canManage:
             const R = ROLE_UI[m.role];
             const editable = canManage && m.role !== "OWNER" && !m.isMe;
             return (
-              <motion.li key={m.id} variants={{ hidden: { opacity: 0, y: 14, scale: 0.98 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.4, ease } } }} className="group flex flex-col gap-4 rounded-xl border border-line-soft bg-surface p-4 shadow-[var(--shadow-xs)] transition-shadow duration-200 hover:shadow-[var(--shadow-md)]">
+              <motion.li key={m.id} variants={{ hidden: { opacity: 0, y: 14, scale: 0.98 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.4, ease } } }} className="group flex flex-col gap-4 rounded-xl border border-line-soft bg-surface p-4 shadow-[var(--shadow-xs)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)]">
                 <div className="flex items-center gap-3.5">
-                  <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-white", R.avatar)}>{initials(m.user.name)}</span>
+                  <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-white shadow-[var(--shadow-xs)]", R.avatar)}>{initials(m.user.name)}</span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="truncate text-sm font-semibold text-ink">{m.user.name}</span>
@@ -442,9 +462,6 @@ function ProfileCard({ icon: Icon, title, description, footer, children, delay =
   );
 }
 
-/** Bandeau de couverture : une version par thème. Pour changer l'image, remplacez ces deux fichiers (1600 × 320 px conseillés, même nom) ou modifiez les chemins. */
-const PROFILE_COVER = { dark: "/brand/profile-cover.jpg", light: "/brand/profile-cover-light.jpg" } as const;
-
 /** Force indicative du mot de passe (affichage uniquement : les règles réelles restent celles du serveur) */
 function strengthOf(pw: string) {
   let score = 0;
@@ -479,12 +496,7 @@ function ProfileTab({ profile, role }: { profile: Props["profile"]; role?: Role 
         transition={{ duration: 0.5, ease }}
         className="overflow-hidden rounded-xl border border-line-soft bg-surface shadow-[var(--shadow-sm)] transition-shadow duration-300 hover:shadow-[var(--shadow-md)]"
       >
-        <div className="relative h-32 overflow-hidden bg-[#0b0a22] sm:h-40 lg:h-48" aria-hidden>
-          <motion.div initial={{ scale: 1.06, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease }} className="absolute inset-0">
-            <Image src={PROFILE_COVER.dark} alt="" fill priority sizes="(min-width: 1024px) 900px, 100vw" className="object-cover [[data-theme=light]_&]:hidden" />
-            <Image src={PROFILE_COVER.light} alt="" fill priority sizes="(min-width: 1024px) 900px, 100vw" className="hidden object-cover [[data-theme=light]_&]:block" />
-          </motion.div>
-        </div>
+        <CoverBanner className="h-32 sm:h-40 lg:h-48" />
         <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:gap-5 sm:px-6 sm:pb-6">
           <motion.span
             initial={{ opacity: 0, y: 8 }}
