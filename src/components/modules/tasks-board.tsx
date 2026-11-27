@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight, CalendarClock, Check, ListChecks, Plus, Trash2 }
 import type { TaskStatus } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Select } from "@/components/ui/field";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { PageHeader } from "@/components/ui/page-header";
 import { useConfirm } from "@/components/ui/confirm";
 import { CrudDrawer, toFormValues, type FieldDef } from "@/components/data/crud-form";
@@ -41,10 +41,13 @@ function ProjectFilter({ projects }: { projects: { value: string; label: string 
   const params = useSearchParams();
   const { setParams } = useListState();
   return (
-    <Select aria-label="Filtrer par projet" value={params.get("project") ?? ""} onChange={(e) => setParams({ project: e.target.value || null })} className="w-full sm:w-52">
-      <option value="">Tous les projets</option>
-      {projects.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-    </Select>
+    <SelectMenu
+      ariaLabel="Filtrer par projet"
+      value={params.get("project") ?? ""}
+      onChange={(v) => setParams({ project: v || null })}
+      options={[{ value: "", label: "Tous les projets" }, ...projects]}
+      className="w-full sm:w-56"
+    />
   );
 }
 
