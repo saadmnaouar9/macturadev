@@ -6,7 +6,7 @@ import * as D from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Role } from "@prisma/client";
 import { ChevronLeft } from "lucide-react";
-import { SIDEBAR_WIDTH, SidebarContent } from "./sidebar";
+import { SIDEBAR_DURATION, SIDEBAR_EASE, SIDEBAR_WIDTH, SidebarContent } from "./sidebar";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Topbar } from "./topbar";
 import { BreadcrumbProvider } from "./breadcrumbs";
@@ -73,7 +73,8 @@ export function AppShell({
         <motion.div
           initial={false}
           animate={{ width: collapsed ? SIDEBAR_WIDTH.collapsed : SIDEBAR_WIDTH.expanded }}
-          transition={{ duration: 0.35, ease }}
+          transition={{ duration: SIDEBAR_DURATION, ease: SIDEBAR_EASE }}
+          style={{ willChange: "width" }}
           className="sticky top-0 z-40 hidden h-dvh shrink-0 lg:block"
         >
           <aside data-sidebar className="h-full overflow-hidden border-r border-line-soft bg-[var(--sidebar-bg)]">
@@ -88,7 +89,7 @@ export function AppShell({
               aria-expanded={!collapsed}
               className="absolute -right-3 top-4 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-[var(--sidebar-bg)] text-faint shadow-[var(--shadow-sm)] transition-colors hover:border-brand-500/60 hover:text-ink focus-visible:outline-offset-2"
             >
-              <ChevronLeft className={`h-3.5 w-3.5 transition-transform duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${collapsed ? "rotate-180" : ""}`} />
+              <ChevronLeft className={`h-3.5 w-3.5 transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${collapsed ? "rotate-180" : ""}`} />
             </button>
           </Tooltip>
         </motion.div>
