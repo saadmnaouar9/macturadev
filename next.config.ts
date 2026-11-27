@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@react-pdf/renderer", "bcryptjs", "@electric-sql/pglite"],
   // Mode Démo : les fichiers WebAssembly/données de PGlite doivent être embarqués dans les fonctions Vercel
-  // Les polices des PDF (assets/fonts) sont lues au moment de la génération : sans cette ligne elles ne sont pas déployées sur Vercel et le téléchargement échoue (500)
-  outputFileTracingIncludes: { "/**": ["./node_modules/@electric-sql/pglite/dist/**"], "/api/pdf/**": ["./assets/fonts/**"] },
+  // PDF : nos polices (assets/fonts) et les données de polices standard de pdfkit sont chargées dynamiquement au moment de la génération ; le traçage de Vercel ne les détecte pas, il faut donc les inclure explicitement (sinon le téléchargement échoue en 500)
+  outputFileTracingIncludes: { "/**": ["./node_modules/@electric-sql/pglite/dist/**"], "/api/pdf/**": ["./assets/fonts/**", "./node_modules/pdfkit/js/**"] },
   poweredByHeader: false,
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
