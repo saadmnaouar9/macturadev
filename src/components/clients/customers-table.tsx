@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "@/components/ui/fast-link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { toast } from "sonner";
 import { Archive, ArchiveRestore, Building2, Eye, FileText, Mail, MapPin, MoreHorizontal, Pencil, Phone, Receipt, Trash2, UserPlus, UserRound, Users, Wallet, TrendingUp } from "lucide-react";
 import { Card } from "@/components/ui/card";

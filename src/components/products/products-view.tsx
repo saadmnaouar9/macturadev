@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Box, Boxes, Copy, Layers, MoreHorizontal, Package, PackagePlus, Pencil, Power, Tag, Trash2, Wrench, type LucideIcon } from "lucide-react";

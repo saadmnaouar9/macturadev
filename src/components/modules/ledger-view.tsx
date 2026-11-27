@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "@/components/ui/fast-link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { toast } from "sonner";
 import dynamic from "next/dynamic";
 import { ArrowDownLeft, ArrowUpRight, Banknote, Landmark, Pencil, Plus, Scale, Settings2, Trash2, TrendingDown, TrendingUp, Wallet } from "lucide-react";

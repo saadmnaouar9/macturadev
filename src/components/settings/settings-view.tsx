@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { toast } from "sonner";
 import { Building2, Check, Crown, Eye, EyeOff, FileCog, KeyRound, Landmark, Pencil, Percent, Plus, ShieldCheck, Star, Trash2, UserPlus, UserRound, Users } from "lucide-react";
 import type { Role } from "@prisma/client";

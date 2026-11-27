@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Logo } from "@/components/brand";
 
 const ease = [0.16, 1, 0.3, 1] as const;

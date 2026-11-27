@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { toast } from "sonner";
 import { AlignLeft, ArrowDown, ArrowUp, Box, Check, CircleAlert, Copy, Eye, History, Loader2, Package, PencilLine, Plus, Send, Trash2, UserPlus, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";

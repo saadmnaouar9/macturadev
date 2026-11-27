@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/ui/fast-link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import type { CardApi } from "@/components/data/resource-view";
 import { PROJECT_STATUS } from "@/lib/status";

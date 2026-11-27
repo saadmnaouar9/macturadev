@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/ui/fast-link";
-import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { AnimatePresence, m as motion, type Variants } from "framer-motion";
 import { AlertTriangle, ArrowUpRight, CalendarCheck2, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, LayoutGrid, ListTodo, SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/utils";

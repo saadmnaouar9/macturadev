@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Mail, Phone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { CardApi } from "@/components/data/resource-view";

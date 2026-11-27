@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, CalendarClock, Check, ListChecks, Plus, Trash2 } from "lucide-react";
 import type { TaskStatus } from "@prisma/client";

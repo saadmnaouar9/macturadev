@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/ui/fast-link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { InvoiceStatusBadge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";

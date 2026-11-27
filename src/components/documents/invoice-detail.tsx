@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "@/components/ui/fast-link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { toast } from "sonner";
 import { Ban, CircleDollarSign, Copy, Download, FileText, Mail, MoreHorizontal, Pencil, Printer, Receipt, Send, Trash2 } from "lucide-react";
 import type { InvoiceStatus, PaymentMethod, PaymentStatus } from "@prisma/client";

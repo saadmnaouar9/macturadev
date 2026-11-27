@@ -6,7 +6,9 @@
 //  - Toute donnée métier est rattachée à une entreprise (companyId) pour l'isolation.
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Les relations (select/include) sont chargées par une seule requête SQL avec jointures au lieu de plusieurs allers-retours
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

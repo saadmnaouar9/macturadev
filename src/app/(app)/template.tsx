@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 
 /** Transition douce entre les pages de l'application. */
 export default function Template({ children }: { children: React.ReactNode }) {

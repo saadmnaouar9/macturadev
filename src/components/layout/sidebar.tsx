@@ -2,7 +2,7 @@
 
 import Link from "@/components/ui/fast-link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronsUpDown, LogOut, Settings, UserRound } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand";

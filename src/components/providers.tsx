@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "./ui/tooltip";
 import { ConfirmProvider } from "./ui/confirm";
 import { THEME_EVENT } from "./layout/theme-toggle";
+
+// Framer Motion en chargement différé : le noyau léger (`m`, importé sous le nom `motion` dans les composants) est dans le premier chargement,
+// le moteur d'animation (domMax : animations, mise en page, glisser) arrive juste après l'affichage. `strict` signale tout composant `motion` non différé.
+const loadMotionFeatures = () => import("./motion-features").then((mod) => mod.default);
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<"light" | "dark">("dark");
@@ -16,6 +20,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener(THEME_EVENT, on);
   }, []);
   return (
+    <LazyMotion features={loadMotionFeatures} strict>
     <MotionConfig reducedMotion="user">
       <TooltipProvider>
         <ConfirmProvider>
@@ -36,5 +41,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
         </ConfirmProvider>
       </TooltipProvider>
     </MotionConfig>
+    </LazyMotion>
   );
 }

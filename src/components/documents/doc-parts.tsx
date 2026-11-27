@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Check, CircleDollarSign, Clock, FileText, Receipt, Send, XCircle } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/card";
 import { cn, formatDate, formatRelative } from "@/lib/utils";

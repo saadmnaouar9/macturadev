@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/components/ui/fast-link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { Banknote, CalendarRange, Download, Filter, Percent, ShoppingCart, TrendingUp, Trophy } from "lucide-react";
 import type { ReportsData } from "@/lib/reports";

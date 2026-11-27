@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Box, Wrench } from "lucide-react";
 import { Drawer } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as D from "@radix-ui/react-dialog";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { CornerDownLeft, FileText, Loader2, Package, Plus, Receipt, Search, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ALL_NAV } from "./nav";

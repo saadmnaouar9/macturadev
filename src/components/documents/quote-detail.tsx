@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "@/components/ui/fast-link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { toast } from "sonner";
 import { ArrowRight, CheckCircle2, Copy, Download, Mail, MoreHorizontal, Pencil, Printer, Receipt, RotateCcw, Send, Sparkles, Trash2, XCircle } from "lucide-react";
 import type { QuoteStatus } from "@prisma/client";

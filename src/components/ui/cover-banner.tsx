@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /** Bandeau de couverture : une version par thème. Pour changer l'image, remplacez ces deux fichiers (1600 × 320 px conseillés, même nom) ou modifiez les chemins. */

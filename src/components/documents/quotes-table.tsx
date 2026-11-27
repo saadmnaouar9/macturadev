@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "@/components/ui/fast-link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { CalendarClock, CheckCircle2, Copy, Download, Eye, FilePlus2, FileText, MoreHorizontal, Pencil, Percent, Receipt, Send, Trash2, Hourglass, XCircle } from "lucide-react";
 import type { QuoteStatus } from "@prisma/client";
 import { QUOTE_STATUS, type QuoteDisplayStatus } from "@/lib/status";

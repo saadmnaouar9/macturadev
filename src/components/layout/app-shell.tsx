@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import * as D from "@radix-ui/react-dialog";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import type { Role } from "@prisma/client";
 import { ChevronLeft } from "lucide-react";
 import { SIDEBAR_DURATION, SIDEBAR_EASE, SIDEBAR_WIDTH, SidebarContent } from "./sidebar";

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "@/components/ui/fast-link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { toast } from "sonner";
 import {
   Archive, ArchiveRestore, Building2, CircleDollarSign, Clock, FileText, Hash, Mail, MapPin, MoreHorizontal, Pencil, Phone, Receipt, Smartphone, StickyNote, Trash2, UserRound,

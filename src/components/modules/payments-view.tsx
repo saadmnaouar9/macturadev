@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "@/components/ui/fast-link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { Banknote, CalendarDays, CircleDollarSign, CreditCard, Hash, Landmark, ReceiptText, Sigma, Wallet, type LucideIcon } from "lucide-react";
 import type { PaymentMethod } from "@prisma/client";
 import { Card } from "@/components/ui/card";

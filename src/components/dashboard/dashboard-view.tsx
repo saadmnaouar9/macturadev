@@ -3,7 +3,7 @@
 import { useEffect, useTransition } from "react";
 import Link from "@/components/ui/fast-link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion, type Variants } from "framer-motion";
+import { m as motion, type Variants } from "framer-motion";
 import { toast } from "sonner";
 import {
   AlertTriangle,
