@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "./db";
 import { addDays, todayUTC } from "./utils";
 import { getBalances } from "./treasury";
+import { countLateTasks } from "./notifications";
 import { invoiceDisplayStatus, issuedWhere, outstandingWhere } from "./status";
 
 export type Period = "30d" | "ytd" | "12m";
@@ -137,7 +138,7 @@ export async function getDashboard(companyId: string, period: Period) {
     getBalances(companyId),
     db.purchase.aggregate({ where: { companyId, cancelledAt: null, paymentStatus: { not: "PAID" } }, _sum: { total: true, amountPaid: true }, _count: true }),
     db.purchase.count({ where: { companyId, cancelledAt: null, paymentStatus: { not: "PAID" }, dueDate: { lt: today } } }),
-    db.task.count({ where: { companyId, status: { not: "DONE" }, dueDate: { lt: today } } }),
+    countLateTasks(companyId, today.getTime()),
     db.task.count({ where: { companyId, status: { not: "DONE" } } }),
   ]);
 

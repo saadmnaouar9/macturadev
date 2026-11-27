@@ -66,8 +66,6 @@ export function AppShell({
   return (
     <BreadcrumbProvider>
       <TopProgress />
-      <div aria-hidden className="no-print pointer-events-none fixed inset-0 -z-[1] overflow-hidden">
-      </div>
       <div className="flex min-h-dvh">
         {/* Barre latérale desktop */}
         <motion.div

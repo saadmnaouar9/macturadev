@@ -1,9 +1,15 @@
 import "server-only";
+import { cache } from "react";
 import { db } from "./db";
 import { formatMAD } from "./money";
 import { addDays, formatDate, todayUTC } from "./utils";
 import { outstandingWhere } from "./status";
 import type { NotificationItem } from "@/components/layout/notifications";
+
+/** Tâches en retard : partagé (le menu latéral et le tableau de bord en ont besoin dans la même requête : une seule requête SQL). */
+export const countLateTasks = cache((companyId: string, dayMs: number) =>
+  db.task.count({ where: { companyId, status: { not: "DONE" }, dueDate: { lt: new Date(dayMs) } } }),
+);
 
 export async function getShellData(companyId: string, seenAt: Date) {
   const today = todayUTC();
@@ -26,7 +32,7 @@ export async function getShellData(companyId: string, seenAt: Date) {
       orderBy: { createdAt: "desc" },
       take: 10,
     }),
-    db.task.count({ where: { companyId, status: { not: "DONE" }, dueDate: { lt: today } } }),
+    countLateTasks(companyId, today.getTime()),
   ]);
 
   const items: NotificationItem[] = [

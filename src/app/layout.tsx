@@ -1,9 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import { Providers } from "@/components/providers";
 import "./globals.css";
+
+// Police à chasse fixe (ICE, références) : même fichier que le paquet « geist », mais sans préchargement ; seules les pages qui l'affichent la téléchargent.
+const GeistMono = localFont({
+  src: "../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   title: { default: "Mactura — Gestion commerciale & CRM", template: "%s · Mactura" },
