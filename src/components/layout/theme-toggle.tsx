@@ -6,6 +6,15 @@ import { Tooltip } from "@/components/ui/tooltip";
 export const THEME_COOKIE = "mactura_theme";
 export const THEME_EVENT = "mactura:theme";
 
+/** Durée de la transition (voir `globals.css` : `theme-reveal` / `theme-old`) et du repli en fondu. */
+const FADE_MS = 450;
+
+type VTransition = { finished: Promise<void> };
+type DocWithVT = Document & { startViewTransition?: (update: () => void) => VTransition };
+
+/** Une seule transition à la fois : les clics répétés pendant l'animation sont ignorés. */
+let switching = false;
+
 /** Applique le thème : attribut sur <html> (lu par tout le CSS), cookie (lu côté serveur : aucun flash au rechargement) et évènement (ex. couleur des notifications). */
 function applyTheme(next: "light" | "dark") {
   document.documentElement.dataset.theme = next;
@@ -14,17 +23,53 @@ function applyTheme(next: "light" | "dark") {
 }
 
 /**
- * Bascule clair / sombre, instantanée : aucune animation de page (ni révélation circulaire, ni fondu) qui puisse scintiller ou coûter du rendu.
- * Les transitions de couleur des composants sont suspendues le temps d'une image (classe `theme-switching`), pour que tout change d'un seul coup.
+ * Bascule clair / sombre.
+ * - Navigateurs compatibles : le nouveau thème se révèle en cercle depuis le bouton (en haut à droite) et balaie tout l'écran vers la gauche,
+ *   pendant que l'ancien thème s'assombrit légèrement en retrait (View Transitions API, une capture de la page entière : barre latérale,
+ *   cartes, menus, fonds, bordures et textes changent ensemble, sans scintillement).
+ * - Autres navigateurs : fondu rapide des couleurs.
+ * - « Réduire les animations » activé : changement immédiat.
  */
 export function ThemeToggle() {
-  const toggle = () => {
+  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (switching) return;
     const root = document.documentElement;
     const next = root.dataset.theme === "light" ? "dark" : "light";
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyTheme(next);
+      return;
+    }
+
+    switching = true;
+    const finish = () => {
+      switching = false;
+      root.classList.remove("theme-switching", "theme-fade");
+    };
+    const doc = document as DocWithVT;
+
+    if (!doc.startViewTransition) {
+      root.classList.add("theme-fade");
+      applyTheme(next);
+      window.setTimeout(finish, FADE_MS);
+      return;
+    }
+
+    // Le cercle part du centre du bouton et grandit jusqu'à couvrir le coin le plus éloigné de l'écran
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.style.setProperty("--vt-x", `${x}px`);
+    root.style.setProperty("--vt-y", `${y}px`);
+    root.style.setProperty("--vt-r", `${Math.ceil(radius)}px`);
     root.classList.add("theme-switching");
-    applyTheme(next);
-    // Retire la suspension après deux images : le style du nouveau thème est alors peint
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
+    try {
+      doc.startViewTransition(() => applyTheme(next)).finished.then(finish, finish);
+    } catch {
+      applyTheme(next);
+      finish();
+    }
   };
 
   return (
