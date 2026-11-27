@@ -14,6 +14,34 @@ export { isDemoMode };
 export const DEMO_EMAIL = "demo@mactura.ma";
 export const DEMO_PASSWORD = "Demo1234";
 
+/**
+ * Identifiants stables pour le jeu de démonstration : « demo_<modèle>_<n> », attribués dans l'ordre (le jeu est déterministe).
+ * Sans cela chaque recréation de la base (redéploiement, instance recyclée) génère de nouveaux cuid aléatoires et tous les liens
+ * déjà ouverts ou enregistrés (/factures/…, /clients/…) renvoient une 404. N'est utilisé que pour remplir la base de démonstration.
+ */
+function withStableIds(base: PrismaClient): PrismaClient {
+  const counters: Record<string, number> = {};
+  const next = (model: string) => `demo_${model.toLowerCase()}_${(counters[model] = (counters[model] ?? 0) + 1)}`;
+  const give = (model: string, row: unknown) => {
+    const r = row as { id?: unknown } | null;
+    if (r && typeof r === "object" && r.id === undefined) r.id = next(model);
+  };
+  return base.$extends({
+    query: {
+      $allModels: {
+        async create({ model, args, query }) {
+          give(model, args.data);
+          return query(args);
+        },
+        async createMany({ model, args, query }) {
+          for (const row of Array.isArray(args.data) ? args.data : [args.data]) give(model, row);
+          return query(args);
+        },
+      },
+    },
+  }) as unknown as PrismaClient;
+}
+
 export function createDemoClient(): PrismaClient {
   const pg = new PGlite();
   const base = new PrismaClient({ adapter: new PrismaPGlite(pg) as never, log: ["error"] });
@@ -21,7 +49,7 @@ export function createDemoClient(): PrismaClient {
   const ready = (async () => {
     await pg.waitReady;
     await pg.exec(DEMO_SCHEMA_SQL);
-    await seedDemo(base, { quiet: true, cheapHash: true });
+    await seedDemo(withStableIds(base), { quiet: true, cheapHash: true });
   })();
   ready.catch((e) => console.error("[demo] initialisation impossible", e));
 
