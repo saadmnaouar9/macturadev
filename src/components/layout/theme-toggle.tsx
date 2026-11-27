@@ -6,7 +6,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 export const THEME_COOKIE = "mactura_theme";
 export const THEME_EVENT = "mactura:theme";
 
-/** Durée de la transition (voir `globals.css` : `theme-reveal` / `theme-old`) et du repli en fondu. */
+/** Durée de la transition (voir `globals.css` : `theme-wave`) et du repli en fondu. */
 const FADE_MS = 450;
 
 type VTransition = { finished: Promise<void> };
@@ -24,8 +24,8 @@ function applyTheme(next: "light" | "dark") {
 
 /**
  * Bascule clair / sombre.
- * - Navigateurs compatibles : le nouveau thème se révèle en cercle depuis le bouton (en haut à droite) et balaie tout l'écran vers la gauche,
- *   pendant que l'ancien thème s'assombrit légèrement en retrait (View Transitions API, une capture de la page entière : barre latérale,
+ * - Navigateurs compatibles : le nouveau thème balaie l'écran de droite à gauche en vague de dégradé,
+ *   pendant que l'ancien thème reste immobile dessous (View Transitions API, une capture de la page entière : barre latérale,
  *   cartes, menus, fonds, bordures et textes changent ensemble, sans scintillement).
  * - Autres navigateurs : fondu rapide des couleurs.
  * - « Réduire les animations » activé : changement immédiat.
