@@ -1,14 +1,15 @@
 import path from "node:path";
-import { Document, Font, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Font, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import type { PaperProps } from "@/components/documents/document-paper";
 import { formatAmount, formatMAD, formatQuantity, formatRate } from "@/lib/money";
 import { amountToFrenchWords } from "@/lib/number-to-words";
 import { formatDate } from "@/lib/utils";
 
 const FONT_DIR = path.join(process.cwd(), "assets", "fonts");
-let registered = false;
+// Indicateur partagé (globalThis) : les polices ne sont déclarées qu'une fois, même si ce module est chargé par plusieurs bundles serveur
+const g = globalThis as unknown as { __pdfFontsRegistered?: boolean; __pdfWarm?: Promise<void> };
 function registerFonts() {
-  if (registered) return;
+  if (g.__pdfFontsRegistered) return;
   Font.register({
     family: "Geist",
     fonts: [
@@ -21,7 +22,30 @@ function registerFonts() {
   Font.register({ family: "GeistMono", src: path.join(FONT_DIR, "GeistMono-Medium.ttf") });
   // Pas de césure automatique des mots
   Font.registerHyphenationCallback((word) => [word]);
-  registered = true;
+  g.__pdfFontsRegistered = true;
+}
+
+/**
+ * Préchauffage : la toute première génération charge et analyse les polices et initialise le moteur de mise en page (~250 ms).
+ * Appelé en arrière-plan à l'ouverture d'une facture ou d'un devis (là où se trouve le bouton PDF), pour que le clic soit déjà « chaud ».
+ * Une seule fois par instance serveur ; sans effet ensuite.
+ */
+export function warmPdfRenderer(): Promise<void> {
+  g.__pdfWarm ??= (async () => {
+    registerFonts();
+    await renderToBuffer(
+      <Document>
+        <Page size="A4">
+          <Text style={{ fontFamily: "Geist", fontWeight: 400 }}>Mactura 0123456789</Text>
+          <Text style={{ fontFamily: "Geist", fontWeight: 500 }}>Mactura</Text>
+          <Text style={{ fontFamily: "Geist", fontWeight: 600 }}>Mactura</Text>
+          <Text style={{ fontFamily: "Geist", fontWeight: 700 }}>Mactura</Text>
+          <Text style={{ fontFamily: "GeistMono" }}>FAC-2026-0001</Text>
+        </Page>
+      </Document>,
+    );
+  })().catch(() => { g.__pdfWarm = undefined; });
+  return g.__pdfWarm;
 }
 
 const INK = "#0e1124";

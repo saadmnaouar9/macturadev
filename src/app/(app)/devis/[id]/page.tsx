@@ -14,6 +14,8 @@ export default async function QuotePage({ params, searchParams }: { params: Prom
   const auth = await requireAuth();
   const { id } = await params;
   const { locked } = await searchParams;
+  // Le bouton PDF est sur cette page : le moteur PDF se prépare en arrière-plan pendant que la personne lit le document
+  void import("@/lib/pdf/document-pdf").then((m) => m.warmPdfRenderer()).catch(() => {});
   const view = await loadDocumentView("quote", auth.company.id, id);
   if (!view || view.kind !== "quote") notFound();
   const q = view.doc;

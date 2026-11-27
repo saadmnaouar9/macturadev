@@ -146,7 +146,7 @@ export function SidebarContent({
           </div>
         </div>
         {/* Éléments : toujours montés ; barre réduite = toujours visibles et alignés sur la colonne d'icônes (retrait → 0) */}
-        <div className={cn("grid transition-[grid-template-rows]", SYNC, isOpen || collapsed ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+        <div inert={!(isOpen || collapsed)} className={cn("grid transition-[grid-template-rows]", SYNC, isOpen || collapsed ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
           <div className="min-h-0 overflow-hidden">
             <div className={cn("space-y-0.5 border-l py-0.5 transition-[margin,padding,border-color]", SYNC, collapsed ? "ml-0 border-transparent pl-0" : "ml-[18px] border-white/[0.07] pl-2")}>{g.items.map(link)}</div>
           </div>

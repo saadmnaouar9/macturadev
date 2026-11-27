@@ -53,9 +53,13 @@ export function createDemoClient(): PrismaClient {
   }
 
   const ready = (async () => {
+    const t0 = Date.now();
     await pg.waitReady;
+    const t1 = Date.now();
     await pg.exec(DEMO_SCHEMA_SQL);
+    const t2 = Date.now();
     await seedDemo(withStableIds(base), { quiet: true, cheapHash: true });
+    console.log(`[demo] base prête : moteur ${t1 - t0} ms · schéma ${t2 - t1} ms · données ${Date.now() - t2} ms`);
   })();
   ready.catch((e) => console.error("[demo] initialisation impossible", e));
 
