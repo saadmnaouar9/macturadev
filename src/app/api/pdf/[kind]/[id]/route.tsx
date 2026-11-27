@@ -3,6 +3,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { getAuth } from "@/lib/auth";
 import { loadDocumentView } from "@/lib/document-view";
 import { DocumentPdf } from "@/lib/pdf/document-pdf";
+import { isDemoMode } from "@/lib/demo/mode";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,6 +35,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
     });
   } catch (err) {
     console.error("[pdf]", err);
-    return NextResponse.json({ error: "La génération du PDF a échoué." }, { status: 500 });
+    // Mode Démo uniquement (aucune donnée sensible) : le détail de l'erreur aide à diagnostiquer un déploiement
+    const detail = isDemoMode() ? String((err as Error)?.stack ?? err).slice(0, 600) : undefined;
+    return NextResponse.json({ error: "La génération du PDF a échoué.", detail }, { status: 500 });
   }
 }
