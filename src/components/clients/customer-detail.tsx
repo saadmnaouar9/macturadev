@@ -12,6 +12,8 @@ import type { InvoiceDisplayStatus, QuoteDisplayStatus } from "@/lib/status";
 import { PAYMENT_METHODS } from "@/lib/status";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
+import { CoverBanner } from "@/components/ui/cover-banner";
+import { STAT_CELL } from "@/components/ui/stat-card";
 import { Badge, InvoiceStatusBadge, QuoteStatusBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DropdownContent, DropdownItem, DropdownMenu, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
@@ -79,60 +81,62 @@ export function CustomerDetail({ customer: c, stats, invoices, quotes, payments,
 
   return (
     <div>
-      {/* En-tête */}
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }} className="mb-6 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4">
-          <CustomerAvatar name={c.name} type={c.type} size="lg" />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-[22px] font-semibold tracking-[-0.022em] text-ink">{c.name}</h1>
-              <Badge tone={c.type === "COMPANY" ? "brand" : "neutral"} dot={false}>
-                {c.type === "COMPANY" ? <Building2 className="h-3 w-3" /> : <UserRound className="h-3 w-3" />}
-                {c.type === "COMPANY" ? "Entreprise" : "Particulier"}
-              </Badge>
-              {c.archived && <Badge>Archivé</Badge>}
+      {/* En-tête : bandeau, fiche client (avatar chevauchant), actions, indicateurs */}
+      <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} className="mb-6 overflow-hidden rounded-xl border border-line-soft bg-surface shadow-[var(--shadow-sm)] transition-shadow duration-300 hover:shadow-[var(--shadow-md)]">
+        <CoverBanner className="h-24 sm:h-32" />
+        <div className="flex flex-col gap-4 px-5 pb-5 sm:px-6 md:flex-row md:items-end md:justify-between md:gap-5">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-5">
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.12, ease }} className={cn("relative z-10 -mt-10 shrink-0 self-start shadow-[var(--shadow-md)] ring-4 ring-surface sm:-mt-12", c.type === "COMPANY" ? "rounded-lg" : "rounded-full")}>
+              <CustomerAvatar name={c.name} type={c.type} size="xl" />
+            </motion.div>
+            <div className="min-w-0 sm:pb-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-[22px] font-semibold tracking-[-0.022em] text-ink">{c.name}</h1>
+                <Badge tone={c.type === "COMPANY" ? "brand" : "neutral"} dot={false}>
+                  {c.type === "COMPANY" ? <Building2 className="h-3 w-3" /> : <UserRound className="h-3 w-3" />}
+                  {c.type === "COMPANY" ? "Entreprise" : "Particulier"}
+                </Badge>
+                {c.archived && <Badge>Archivé</Badge>}
+              </div>
+              {c.nameAr && <p dir="rtl" lang="ar" className="mt-0.5 text-sm text-muted">{c.nameAr}</p>}
+              <p className="mt-0.5 text-[13px] text-muted">
+                {[c.city, c.contactName, `Client depuis le ${formatDate(c.createdAt, "long")}`].filter(Boolean).join(" · ")}
+              </p>
             </div>
-            {c.nameAr && <p dir="rtl" lang="ar" className="mt-0.5 text-sm text-muted">{c.nameAr}</p>}
-            <p className="mt-0.5 text-[13px] text-muted">
-              {[c.city, c.contactName, `Client depuis le ${formatDate(c.createdAt, "long")}`].filter(Boolean).join(" · ")}
-            </p>
           </div>
+          {canWrite && (
+            <div className="flex flex-wrap gap-2 md:pb-0.5">
+              <ButtonLink href={`/devis/new?customer=${c.id}`} variant="secondary"><FileText className="h-4 w-4" /> Nouveau devis</ButtonLink>
+              <ButtonLink href={`/factures/new?customer=${c.id}`}><Receipt className="h-4 w-4" /> Nouvelle facture</ButtonLink>
+              <DropdownMenu>
+                <DropdownTrigger asChild>
+                  <Button variant="secondary" size="icon" aria-label="Plus d'actions"><MoreHorizontal className="h-4 w-4" /></Button>
+                </DropdownTrigger>
+                <DropdownContent>
+                  <DropdownItem href={`/clients/${c.id}/edit`}><Pencil /> Modifier</DropdownItem>
+                  <DropdownItem onSelect={archive}>{c.archived ? <><ArchiveRestore /> Restaurer</> : <><Archive /> Archiver</>}</DropdownItem>
+                  {canDelete && !hasDocs && (<><DropdownSeparator /><DropdownItem danger onSelect={remove}><Trash2 /> Supprimer</DropdownItem></>)}
+                </DropdownContent>
+              </DropdownMenu>
+            </div>
+          )}
         </div>
-        {canWrite && (
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink href={`/devis/new?customer=${c.id}`} variant="secondary"><FileText className="h-4 w-4" /> Nouveau devis</ButtonLink>
-            <ButtonLink href={`/factures/new?customer=${c.id}`}><Receipt className="h-4 w-4" /> Nouvelle facture</ButtonLink>
-            <DropdownMenu>
-              <DropdownTrigger asChild>
-                <Button variant="secondary" size="icon" aria-label="Plus d'actions"><MoreHorizontal className="h-4 w-4" /></Button>
-              </DropdownTrigger>
-              <DropdownContent>
-                <DropdownItem href={`/clients/${c.id}/edit`}><Pencil /> Modifier</DropdownItem>
-                <DropdownItem onSelect={archive}>{c.archived ? <><ArchiveRestore /> Restaurer</> : <><Archive /> Archiver</>}</DropdownItem>
-                {canDelete && !hasDocs && (<><DropdownSeparator /><DropdownItem danger onSelect={remove}><Trash2 /> Supprimer</DropdownItem></>)}
-              </DropdownContent>
-            </DropdownMenu>
-          </div>
-        )}
-      </motion.div>
-
-      {/* Statistiques */}
-      <motion.div initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05 } } }} className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          { label: "Total facturé", value: stats.invoiced, kind: "mad" as const, sub: `${invoices.filter((i) => i.status !== "DRAFT").length} factures` },
-          { label: "Total encaissé", value: stats.collected, kind: "mad" as const, sub: `${payments.length} paiements` },
-          { label: "Reste à encaisser", value: stats.outstanding, kind: "mad" as const, sub: stats.overdue ? `${stats.overdue} en retard` : "Aucun retard", warn: stats.overdue > 0 },
-          { label: "Devis", value: stats.quotes, kind: "int" as const, sub: `${stats.accepted} acceptés` },
-        ].map((s) => (
-          <motion.div key={s.label} variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease } } }}>
-            <Card className="p-4">
-              <p className="text-xs font-medium text-muted">{s.label}</p>
-              <p className="mt-2 text-lg font-semibold tracking-tight text-ink sm:text-xl"><AnimatedNumber value={s.value} kind={s.kind} /></p>
+        {/* Indicateurs : bande à filets fins, comme les autres pages */}
+        <div className="grid grid-cols-2 border-t border-line-soft bg-canvas/40 lg:grid-cols-4">
+          {[
+            { label: "Total facturé", value: stats.invoiced, kind: "mad" as const, sub: `${invoices.filter((i) => i.status !== "DRAFT").length} factures` },
+            { label: "Total encaissé", value: stats.collected, kind: "mad" as const, sub: `${payments.length} paiements` },
+            { label: "Reste à encaisser", value: stats.outstanding, kind: "mad" as const, sub: stats.overdue ? `${stats.overdue} en retard` : "Aucun retard", warn: stats.overdue > 0 },
+            { label: "Devis", value: stats.quotes, kind: "int" as const, sub: `${stats.accepted} acceptés` },
+          ].map((s) => (
+            <div key={s.label} className={STAT_CELL}>
+              <p className="text-[13px] font-medium text-muted">{s.label}</p>
+              <p className="mt-1.5 truncate text-xl font-semibold leading-tight tracking-tight tabular text-ink sm:text-2xl"><AnimatedNumber value={s.value} kind={s.kind} /></p>
               <p className={cn("mt-1 text-xs", s.warn ? "font-medium text-rose-600" : "text-faint")}>{s.sub}</p>
-            </Card>
-          </motion.div>
-        ))}
-      </motion.div>
+            </div>
+          ))}
+        </div>
+      </motion.section>
 
       {/* Onglets */}
       <div className="mb-4 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
@@ -149,7 +153,7 @@ export function CustomerDetail({ customer: c, stats, invoices, quotes, payments,
         <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22, ease }}>
           {tab === "overview" && (
             <div className="grid gap-4 lg:grid-cols-3">
-              <Card>
+              <Card className="transition-shadow duration-300 hover:shadow-[var(--shadow-md)]">
                 <CardHeader title="Coordonnées" />
                 <div className="divide-y divide-line-soft px-5 pb-3 pt-2">
                   <InfoRow icon={Mail} label="E-mail">{c.email && <a href={`mailto:${c.email}`} className="hover:text-brand-700">{c.email}</a>}</InfoRow>
@@ -158,7 +162,7 @@ export function CustomerDetail({ customer: c, stats, invoices, quotes, payments,
                   <InfoRow icon={MapPin} label="Adresse">{[c.address, [c.postalCode, c.city].filter(Boolean).join(" "), c.country].filter(Boolean).join(", ")}</InfoRow>
                 </div>
               </Card>
-              <Card>
+              <Card className="transition-shadow duration-300 hover:shadow-[var(--shadow-md)]">
                 <CardHeader title="Informations légales" />
                 <div className="divide-y divide-line-soft px-5 pb-3 pt-2">
                   <InfoRow icon={Hash} label="ICE">{c.ice && <span className="font-mono tracking-wide">{c.ice}</span>}</InfoRow>
@@ -168,7 +172,7 @@ export function CustomerDetail({ customer: c, stats, invoices, quotes, payments,
                 </div>
               </Card>
               <div className="space-y-4">
-                <Card>
+                <Card className="transition-shadow duration-300 hover:shadow-[var(--shadow-md)]">
                   <CardHeader title="Notes" />
                   <div className="px-5 pb-5 pt-3">
                     {c.notes ? <p className="whitespace-pre-line text-[13px] leading-relaxed text-ink-soft">{c.notes}</p> : (
@@ -176,7 +180,7 @@ export function CustomerDetail({ customer: c, stats, invoices, quotes, payments,
                     )}
                   </div>
                 </Card>
-                <Card>
+                <Card className="transition-shadow duration-300 hover:shadow-[var(--shadow-md)]">
                   <CardHeader title="Derniers paiements" />
                   {payments.length === 0 ? <p className="px-5 pb-5 pt-3 text-[13px] text-faint">Aucun paiement reçu</p> : (
                     <ul className="mt-2 divide-y divide-line-soft">

@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { Building2, Check, Crown, Eye, EyeOff, FileCog, KeyRound, Landmark, Pencil, Percent, Plus, ShieldCheck, Star, Trash2, UserPlus, UserRound, Users } from "lucide-react";
 import type { Role } from "@prisma/client";
 import { Button } from "@/components/ui/button";
+import { CoverBanner } from "@/components/ui/cover-banner";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/dialog";
@@ -277,21 +277,6 @@ function TaxTab({ taxRates, canEdit }: { taxRates: Props["taxRates"]; canEdit: b
           </div>
         </motion.form>
       )}
-    </div>
-  );
-}
-
-/** Bandeau de couverture : une version par thème. Pour changer l'image, remplacez ces deux fichiers (1600 × 320 px conseillés, même nom) ou modifiez les chemins. */
-const PROFILE_COVER = { dark: "/brand/profile-cover.jpg", light: "/brand/profile-cover-light.jpg" } as const;
-
-/** Bandeau de couverture partagé (profil, équipe) : image décorative, rognée sur toute la largeur, apparition en douceur. */
-function CoverBanner({ className }: { className?: string }) {
-  return (
-    <div className={cn("relative overflow-hidden bg-[#0b0a22]", className)} aria-hidden>
-      <motion.div initial={{ scale: 1.06, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease }} className="absolute inset-0">
-        <Image src={PROFILE_COVER.dark} alt="" fill priority sizes="(min-width: 1024px) 900px, 100vw" className="object-cover [[data-theme=light]_&]:hidden" />
-        <Image src={PROFILE_COVER.light} alt="" fill priority sizes="(min-width: 1024px) 900px, 100vw" className="hidden object-cover [[data-theme=light]_&]:block" />
-      </motion.div>
     </div>
   );
 }

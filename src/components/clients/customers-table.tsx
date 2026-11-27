@@ -45,9 +45,9 @@ export function avatarTone(name: string) {
   return AVATAR_TONES[Math.abs(h) % AVATAR_TONES.length];
 }
 
-export function CustomerAvatar({ name, type, size = "md" }: { name: string; type: "COMPANY" | "INDIVIDUAL"; size?: "md" | "lg" }) {
+export function CustomerAvatar({ name, type, size = "md" }: { name: string; type: "COMPANY" | "INDIVIDUAL"; size?: "md" | "lg" | "xl" }) {
   return (
-    <span className={cn("flex shrink-0 items-center justify-center font-semibold ring-1 ring-inset", avatarTone(name), type === "COMPANY" ? "rounded-lg" : "rounded-full", size === "lg" ? "h-14 w-14 text-lg" : "h-9 w-9 text-xs")}>
+    <span className={cn("flex shrink-0 items-center justify-center font-semibold ring-1 ring-inset", avatarTone(name), type === "COMPANY" ? "rounded-lg" : "rounded-full", size === "xl" ? "h-20 w-20 text-2xl" : size === "lg" ? "h-14 w-14 text-lg" : "h-9 w-9 text-xs")}>
       {initials(name)}
     </span>
   );
