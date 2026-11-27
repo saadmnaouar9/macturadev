@@ -62,6 +62,9 @@ function Change({ value, invert }: { value: number | null; invert?: boolean }) {
   );
 }
 
+/** Cellule d'indicateur : filets fins entre colonnes (≥ xl) et entre lignes (en dessous), sans cartes imbriquées */
+const KPI_CELL = "border-line-soft px-5 py-4 max-sm:[&:not(:first-child)]:border-t sm:max-xl:[&:nth-child(n+3)]:border-t sm:max-xl:even:border-l xl:not-first:border-l";
+
 /** Grande carte d'indicateur (chiffres principaux) */
 function KpiFeatured({
   label,
@@ -72,6 +75,7 @@ function KpiFeatured({
   tone,
   footer,
   href,
+  valueClass,
 }: {
   label: string;
   value: number;
@@ -79,24 +83,25 @@ function KpiFeatured({
   icon: LucideIcon;
   accent: string;
   tone: string;
+  valueClass?: string;
   footer: React.ReactNode;
   href?: string;
 }) {
   const inner = (
     <div className="group h-full">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight tabular text-ink">
+      <p className="text-[13px] font-medium text-muted">{label}</p>
+      <p className={cn("mt-2 whitespace-nowrap text-[26px] font-semibold leading-none tracking-tight tabular text-ink", valueClass)}>
         <AnimatedNumber value={value} kind={kind} />
       </p>
-      <div className="mt-1.5 flex min-h-5 items-center gap-2 text-xs text-muted">{footer}</div>
+      <div className="mt-3 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">{footer}</div>
     </div>
   );
   return href ? (
-    <Link href={href} className="block rounded-md focus-visible:outline-offset-4 hover:[&_p:nth-child(2)]:underline">
+    <Link href={href} className={cn("block transition-colors hover:bg-subtle focus-visible:outline-offset-[-2px] hover:[&_p:nth-child(2)]:underline", KPI_CELL)}>
       {inner}
     </Link>
   ) : (
-    inner
+    <div className={KPI_CELL}>{inner}</div>
   );
 }
 
@@ -121,16 +126,16 @@ function KpiTile({
   const inner = (
     <div className="h-full">
       <p className="truncate text-[13px] text-muted">{label}</p>
-      <p className="mt-0.5 whitespace-nowrap text-base font-semibold tracking-tight tabular text-ink"><AnimatedNumber value={value} kind={kind} /></p>
+      <p className="mt-1 whitespace-nowrap text-lg font-semibold tracking-tight tabular text-ink"><AnimatedNumber value={value} kind={kind} /></p>
       <div className="mt-1 flex min-h-4 items-center gap-1.5 text-xs leading-snug text-muted">{footer}</div>
     </div>
   );
   return href ? (
-    <Link href={href} className="block rounded-md focus-visible:outline-offset-4 hover:[&_p:nth-child(2)]:underline">
+    <Link href={href} className={cn("block transition-colors hover:bg-subtle focus-visible:outline-offset-[-2px] hover:[&_p:nth-child(2)]:underline", KPI_CELL)}>
       {inner}
     </Link>
   ) : (
-    inner
+    <div className={KPI_CELL}>{inner}</div>
   );
 }
 
@@ -227,7 +232,7 @@ export function DashboardView({ data, firstName, canWrite, welcome, forbidden }:
       )}
 
       <motion.div key={data.period} variants={container} initial="hidden" animate="show" className={cn("overflow-hidden rounded-xl border border-line-soft bg-surface transition-opacity", pending && "opacity-60")}>
-        <div className="grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid sm:grid-cols-2 xl:grid-cols-4">
           <KpiFeatured
             label="Chiffre d'affaires encaissé"
             value={kpis.collected.value}
@@ -252,7 +257,7 @@ export function DashboardView({ data, firstName, canWrite, welcome, forbidden }:
             accent="bg-emerald-500"
             tone="text-muted"
             href="/tresorerie"
-            footer={<span>Banque <span className="font-medium text-ink-soft">{formatMAD(data.extra.bank)}</span> · Caisse <span className="font-medium text-ink-soft">{formatMAD(data.extra.cash)}</span></span>}
+            footer={<><span className="whitespace-nowrap">Banque <span className="font-medium text-ink-soft">{formatMAD(data.extra.bank)}</span></span><span className="whitespace-nowrap">Caisse <span className="font-medium text-ink-soft">{formatMAD(data.extra.cash)}</span></span></>}
           />
           <KpiFeatured
             label="Paiements en retard"
@@ -261,6 +266,7 @@ export function DashboardView({ data, firstName, canWrite, welcome, forbidden }:
             accent="bg-rose-500"
             tone="text-muted"
             href="/factures?status=OVERDUE"
+            valueClass={kpis.overdue.count > 0 ? "text-rose-700" : undefined}
             footer={
               kpis.overdue.count > 0 ? (
                 <span className="text-rose-700"><span className="font-semibold">{kpis.overdue.count}</span> factures échues à relancer</span>
@@ -270,7 +276,7 @@ export function DashboardView({ data, firstName, canWrite, welcome, forbidden }:
             }
           />
         </div>
-        <div className="grid gap-x-8 gap-y-5 border-t border-line-soft p-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid border-t border-line-soft bg-subtle/60 sm:grid-cols-2 xl:grid-cols-5">
           <KpiTile
             label="Factures payées"
             value={kpis.paid.value}
@@ -285,7 +291,7 @@ export function DashboardView({ data, firstName, canWrite, welcome, forbidden }:
             icon={Hourglass}
             tone="text-muted"
             href="/factures?status=OUTSTANDING"
-            footer={<span><span className="font-medium text-ink-soft">{kpis.unpaid.count}</span> factures en attente de règlement</span>}
+            footer={<span><span className="font-medium text-ink-soft">{kpis.unpaid.count}</span> en attente de règlement</span>}
           />
           <KpiTile
             label="Clients"
@@ -352,7 +358,8 @@ export function DashboardView({ data, firstName, canWrite, welcome, forbidden }:
                 { label: "Délai moyen de paiement", icon: Timer, value: data.indicators.avgDelay, kind: "days" as const, hint: "émission → règlement" },
                 { label: "Facture moyenne", icon: Receipt, value: data.indicators.avgInvoice, kind: "mad" as const, hint: "montant TTC" },
               ].map((k) => (
-                <div key={k.label} className="min-w-0">
+                <div key={k.label} className="min-w-0">
+
                   <p className="text-[17px] font-semibold tracking-tight tabular text-ink">
                     {k.value === null ? (
                       <span className="text-faint">—</span>
