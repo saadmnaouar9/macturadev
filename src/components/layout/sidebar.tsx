@@ -192,16 +192,16 @@ export function SidebarContent({
       <div className="border-t border-white/[0.05] p-3">
         <DropdownMenu>
           <DropdownTrigger asChild>
-            <button className="flex w-full items-center gap-2.5 overflow-hidden rounded-lg p-1 text-left transition-colors hover:bg-white/[0.04] data-[state=open]:bg-white/[0.04]">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-50 text-xs font-semibold text-accent-600">
+            <button className="group/user flex w-full items-center gap-2.5 overflow-hidden rounded-lg p-1 text-left transition-colors hover:bg-white/[0.05] data-[state=open]:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-brand-400/50">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500/20 text-[11px] font-semibold tracking-wide text-ink ring-1 ring-inset ring-white/10">
                 {initials(user.name)}
               </span>
               <span aria-hidden={collapsed} className={cn("flex min-w-0 flex-1 items-center gap-2.5 whitespace-nowrap transition-opacity", SYNC, collapsed ? "opacity-0" : "opacity-100")}>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-medium text-ink">{user.name}</span>
-                  <span className="block truncate text-[11px] text-muted">{user.email}</span>
+                  <span className="block truncate text-[11px] text-faint">{user.email}</span>
                 </span>
-                <ChevronsUpDown className="h-4 w-4 shrink-0 text-faint" />
+                <ChevronsUpDown className="h-4 w-4 shrink-0 text-faint transition-colors group-hover/user:text-ink-soft" />
               </span>
             </button>
           </DropdownTrigger>
