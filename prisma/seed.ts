@@ -144,7 +144,7 @@ export async function seedDemo(client: PrismaClient, opts: { quiet?: boolean; ch
   const user = await db.user.create({
     data: {
       email: "demo@mactura.ma",
-      name: "Yasmine El Idrissi",
+      name: "Saad Mnaouar",
       // Base en mémoire jetable (Mode Démo) : coût 4 au lieu de 12, la connexion démo est ~250 ms plus rapide (le mot de passe démo est public)
       passwordHash: await bcrypt.hash("Demo1234", opts.cheapHash ? 4 : 12),
       memberships: { create: { companyId: company.id, role: "OWNER", notificationsSeenAt: addDays(today, -3) } },
@@ -544,7 +544,7 @@ export async function seedDemo(client: PrismaClient, opts: { quiet?: boolean; ch
   for (const c of CONTRACTS) await db.contract.create({ data: { companyId: company.id, reference: c[0], title: c[1], customerId: customers[c[2]].id, status: c[3], startDate: addDays(today, c[4]), endDate: c[5] === null ? null : addDays(today, c[5]), amount: BigInt(c[6] * 100), frequency: c[7], autoRenew: c[8] } });
 
   const EMPLOYEES = [
-    ["Yasmine", "El Idrissi", "Directrice générale", "Direction", 38_000, -1800], ["Karim", "Benjelloun", "Responsable commercial", "Ventes", 22_000, -1400], ["Salma", "Ouazzani", "Comptable", "Finance", 14_500, -1100],
+    ["Saad", "Mnaouar", "Directeur général", "Direction", 38_000, -1800], ["Karim", "Benjelloun", "Responsable commercial", "Ventes", 22_000, -1400], ["Salma", "Ouazzani", "Comptable", "Finance", 14_500, -1100],
     ["Amine", "Tahiri", "Développeur senior", "Technique", 26_000, -900], ["Nadia", "Fassi", "Développeuse front-end", "Technique", 19_000, -600], ["Othmane", "Berrada", "Chef de projet", "Technique", 24_000, -1000],
     ["Imane", "Chraibi", "Assistante administrative", "Administration", 8_500, -400], ["Hamza", "Lahlou", "Technicien support", "Technique", 9_800, -150],
   ] as const;
